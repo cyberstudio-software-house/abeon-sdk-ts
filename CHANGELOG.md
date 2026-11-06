@@ -5,7 +5,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/); this package is 
 
 ## [Unreleased]
 
-Nothing yet.
+### Added
+
+- `useAdminRoles()`: the role editor of the current organisation — roles, the permission catalogue
+  (`GET admin/permissions`, type `PermissionEntry`), `create`, `update` and `remove`.
+- `useAdminUsers()` gains `invite()` (returns the one-time invitation link) and `setRoles()`.
 
 ## [0.11.0] — 2026-09-23
 

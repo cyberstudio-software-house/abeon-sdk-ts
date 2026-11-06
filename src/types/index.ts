@@ -4,6 +4,7 @@ export type { OrganisationMember, MembershipStatus } from './organisation-member
 export type { Permission } from './permission.js';
 export { PERMISSION_NAME_REGEX } from './permission.js';
 export type { Role } from './role.js';
+export type { PermissionEntry } from './permission-entry.js';
 export type { Pagination, PaginatedResponse } from './pagination.js';
 export type { Actor, ActorType } from './actor.js';
 export type { AppDescriptor } from './app-descriptor.js';

@@ -32,8 +32,8 @@ export interface Role {
     /**
      * True for the roles every organisation is seeded with (`owner`, `admin`, `member`).
      *
-     * Advisory — nothing in Auth deletes roles yet, so this is for a screen that wants to
-     * stop somebody trying.
+     * These keep their template grants and cannot be deleted; a screen uses this to not
+     * offer it.
      */
     system?: boolean | null;
 }

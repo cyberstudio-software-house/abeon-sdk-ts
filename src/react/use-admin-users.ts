@@ -50,6 +50,24 @@ export interface UseAdminUsersReturn {
      * administrator — by `problem.title` rather than by matching on prose.
      */
     setStatus: (userId: string, status: MembershipStatus) => Promise<void>;
+    /**
+     * Add somebody to the current organisation, then refresh. Resolves with the invitation
+     * link, which exists only in this answer and is null when the address already had an
+     * account. Granting a role that carries administration needs `core.roles.manage`.
+     */
+    invite: (input: InviteInput) => Promise<InviteResult>;
+    /** Replace a member's roles, by name, then refresh. Removing a grant ends their sessions. */
+    setRoles: (userId: string, roles: string[]) => Promise<void>;
+}
+
+export interface InviteInput {
+    email: string;
+    name?: string;
+    roles?: string[];
+}
+
+export interface InviteResult {
+    invitation: { link: string; expires_at: string } | null;
 }
 
 export function adminUsersQueryString(query: AdminUsersQuery | undefined): string {
@@ -143,6 +161,33 @@ export function useAdminUsers(options: UseAdminUsersOptions = {}): UseAdminUsers
         [api, path, refresh],
     );
 
+    const invite = useCallback(
+        async (input: InviteInput): Promise<InviteResult> => {
+            try {
+                const response = await api.post<{ data: InviteResult }>(path, input);
+                await refresh();
+                return { invitation: response?.data?.invitation ?? null };
+            } catch (err) {
+                setError(toAbeonError(err));
+                throw err;
+            }
+        },
+        [api, path, refresh],
+    );
+
+    const setRoles = useCallback(
+        async (userId: string, roles: string[]) => {
+            try {
+                await api.put(`${path}/${encodeURIComponent(userId)}/roles`, { roles });
+            } catch (err) {
+                setError(toAbeonError(err));
+                throw err;
+            }
+            await refresh();
+        },
+        [api, path, refresh],
+    );
+
     useEffect(() => {
         if (autoLoad) {
             void refresh();
@@ -151,5 +196,5 @@ export function useAdminUsers(options: UseAdminUsersOptions = {}): UseAdminUsers
         // makes every row stale (ADR-0017).
     }, [autoLoad, refresh, tenantEpoch]);
 
-    return { members, pagination, loading, error, refresh, setStatus };
+    return { members, pagination, loading, error, refresh, setStatus, invite, setRoles };
 }
