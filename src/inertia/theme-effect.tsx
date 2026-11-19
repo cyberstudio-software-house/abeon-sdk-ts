@@ -1,0 +1,26 @@
+import { useEffect } from 'react';
+import { usePreferences } from '@abeon/sdk-ts/react';
+import type { ThemePreference } from '@abeon/sdk-ts';
+
+export function ThemeEffect(): null {
+    const { preferences } = usePreferences();
+    const theme: ThemePreference = preferences.chrome?.theme ?? 'system';
+
+    useEffect(() => {
+        const root = document.documentElement;
+        const apply = (mode: 'light' | 'dark') => root.classList.toggle('dark', mode === 'dark');
+
+        if (theme === 'light' || theme === 'dark') {
+            apply(theme);
+            return;
+        }
+
+        const mql = window.matchMedia('(prefers-color-scheme: dark)');
+        const onChange = () => apply(mql.matches ? 'dark' : 'light');
+        onChange();
+        mql.addEventListener('change', onChange);
+        return () => mql.removeEventListener('change', onChange);
+    }, [theme]);
+
+    return null;
+}

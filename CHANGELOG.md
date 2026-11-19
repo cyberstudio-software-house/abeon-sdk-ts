@@ -7,8 +7,23 @@ Format follows [Keep a Changelog](https://keepachangelog.com/); this package is 
 
 ### Added
 
+- **`@abeon/sdk-ts/inertia`** — the panel chrome every Laravel + Inertia application copied by hand,
+  moved out of `abeon-cms` and `abeon-boilerplate-inertia` (the CMS state wins where they differed):
+  `Chrome` configured once through `ChromeProvider` (`navGroups`, `navPermissions`, `sidebarExtra`),
+  the pin-aware sidebar, `TenantSwitcher`, `ThemeToggle`, `ThemeEffect`, `useAccent` with
+  `organisationAccentKey` and `accentHeadScript` (the pre-bundle accent), `usePinActions`, chrome
+  mappers, palette commands, base path helpers, `echoFor`, `focusMainAfterNavigation`, Polish labels,
+  `DocumentTitle`, `Link`, `PageHeader`, `FocalPointPicker`, `navItem`/`isActiveHref`/`navAllowed`,
+  `problemOf`, the `AbeonPageProps` shared-props type, and pages: `ErrorPage`, `ForbiddenPage`,
+  `NotFoundPage`, `ServerErrorPage`, `WrongOrganisationPage`, `AdminOrganisationPage`,
+  `AdminRolesPage`, `ProfilePage`, `SettingsPage`, `StorePage`. Peer dependencies (optional):
+  `@inertiajs/react`, `@cyberstudio-software-house/ui` ^1.10.1, `lucide-react`. Upgrade steps in
+  `docs/inertia-integration.md`.
+- `accent` on `ChromePreferences` and `Tenant`; `PreferencesPatch`, the type of `usePreferences().update()`.
+  Applications drop their `declare module '@abeon/sdk-ts'` augmentation and `as never` casts.
 - `useAdminRoles()`: the role editor of the current organisation — roles, the permission catalogue
-  (`GET admin/permissions`, type `PermissionEntry`), `create`, `update` and `remove`.
+  (`GET admin/permissions`, type `PermissionEntry`), `create`, `update` and `remove`; options
+  `{ path, autoLoad }` like `useAdminUsers()`.
 - `useAdminUsers()` gains `invite()` (returns the one-time invitation link) and `setRoles()`.
 
 ## [0.11.0] — 2026-09-23

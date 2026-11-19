@@ -1,0 +1,84 @@
+import type * as Inertia from '@inertiajs/react';
+import type React from 'react';
+import { render, screen } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
+import { Chrome, ChromeProvider } from '../../src/inertia/chrome.js';
+import { navItem } from '../../src/inertia/nav.js';
+
+const user = {
+    id: '1',
+    email: 'ala@abeon.dev',
+    name: 'Ala Nowak',
+    roles: [],
+    permissions: [],
+    org_id: 1,
+};
+
+vi.mock('@inertiajs/react', async (importOriginal) => ({
+    ...(await importOriginal<typeof Inertia>()),
+    Head: () => null,
+    Link: ({ href, children, ...props }: { href: string; children: React.ReactNode }) => (
+        <a href={href} {...props}>
+            {children}
+        </a>
+    ),
+    usePage: () => ({ url: '/pages', props: { abeon: { loginUrl: '/login', platformUrl: null } } }),
+}));
+
+vi.mock('@abeon/sdk-ts/react', () => ({
+    useAuth: () => ({ user, hasPermission: (p: string) => p === 'cms.pages.read' }),
+    useApps: () => ({ apps: [], error: null, refresh: vi.fn() }),
+    useApi: () => ({ post: vi.fn(async () => undefined) }),
+    usePreferences: () => ({
+        preferences: { version: 1, chrome: {} },
+        update: vi.fn(),
+        saving: false,
+    }),
+    useNotifications: () => ({
+        notifications: [],
+        unreadCount: 0,
+        markAsRead: vi.fn(),
+        markAllAsRead: vi.fn(),
+    }),
+    useCurrentApp: () => 'cms',
+    useRegisterCommands: vi.fn(),
+    useTenant: () => ({ tenants: [], currentTenant: null }),
+    usePinnedItems: () => ({ pinned: [], sections: [], busy: false, savePins: vi.fn() }),
+    buildPinnedCommands: () => [],
+    buildNavCommands: () => [],
+    buildAppCommands: () => [],
+}));
+
+describe('Chrome', () => {
+    it('shows the configured navigation the user may open, and the app’s own sidebar extra', () => {
+        render(
+            <ChromeProvider
+                navGroups={[
+                    {
+                        id: 'main',
+                        items: [
+                            navItem('pages', 'Strony', '/pages', 'FileText'),
+                            navItem('store', 'Sklep z aplikacjami', '/store', 'ShoppingCart'),
+                        ],
+                    },
+                ]}
+                navPermissions={{ pages: 'cms.pages.read', store: 'core.apps.manage' }}
+                sidebarExtra={(collapsed) => (
+                    <span>{collapsed ? 'zwinięte' : 'Serwis: Główny'}</span>
+                )}
+            >
+                <Chrome>
+                    <p>Treść</p>
+                </Chrome>
+            </ChromeProvider>,
+        );
+
+        expect(screen.getByText('Treść')).toBeInTheDocument();
+        expect(screen.getAllByRole('link', { name: 'Strony' })[0]).toHaveAttribute(
+            'aria-current',
+            'page',
+        );
+        expect(screen.queryByText('Sklep z aplikacjami')).not.toBeInTheDocument();
+        expect(screen.getAllByText('Serwis: Główny').length).toBeGreaterThan(0);
+    });
+});

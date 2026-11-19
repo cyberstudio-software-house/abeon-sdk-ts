@@ -1,0 +1,195 @@
+import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react';
+import { router, usePage } from '@inertiajs/react';
+import { AppShell, Topbar, type NavGroup } from '@cyberstudio-software-house/ui';
+import {
+    useApi,
+    useApps,
+    useAuth,
+    useCurrentApp,
+    useNotifications,
+    usePreferences,
+    useRegisterCommands,
+    type NavCommandItem,
+} from '@abeon/sdk-ts/react';
+import type { Preferences, User } from '@abeon/sdk-ts';
+import { isActiveHref, navAllowed, type AppNavGroup, type NavPermissions } from './nav.js';
+import { ThemeToggle } from './theme-toggle.js';
+import { TenantSwitcher } from './tenant-switcher.js';
+import { Sidebar } from './sidebar.js';
+import { echoFor, type ReverbProps } from './echo.js';
+import { stripBase, withBase } from './base-path.js';
+import { usePinActions } from './use-pin-actions.js';
+import { useAccent } from './use-accent.js';
+import { toAppCategories, toAppManifests, toNotificationItems } from './chrome-mappers.js';
+import { buildChromeCommands } from './palette-commands.js';
+
+export interface AbeonPageProps {
+    appId: string | null;
+    basePath: string;
+    user: User | null;
+    loginUrl: string;
+    platformUrl?: string | null;
+    preferences: Preferences | null;
+    reverb?: ReverbProps | null;
+}
+
+export interface ChromeConfig {
+    navGroups: AppNavGroup[];
+    navPermissions?: NavPermissions;
+    sidebarExtra?: (collapsed: boolean) => ReactNode;
+}
+
+const ChromeConfigContext = createContext<ChromeConfig>({ navGroups: [] });
+
+export function ChromeProvider({ children, ...config }: ChromeConfig & { children: ReactNode }) {
+    return <ChromeConfigContext.Provider value={config}>{children}</ChromeConfigContext.Provider>;
+}
+
+export function Chrome({ children }: { children: ReactNode }) {
+    const {
+        navGroups: configuredGroups,
+        navPermissions = {},
+        sidebarExtra,
+    } = useContext(ChromeConfigContext);
+    const { user, hasPermission } = useAuth();
+    const page = usePage<{ abeon?: AbeonPageProps }>();
+    const shared = page.props.abeon;
+    const reverb = shared?.reverb;
+    const { apps, error: appsError, refresh: refreshApps } = useApps();
+    const api = useApi();
+    const pins = usePinActions();
+    const { preferences, update } = usePreferences();
+    useAccent();
+    const { notifications, unreadCount, markAsRead, markAllAsRead } = useNotifications({
+        echo: echoFor(reverb),
+    });
+    const currentAppId = useCurrentApp() ?? '';
+    const currentPath = stripBase(page.url.split('?')[0] ?? '/');
+    const allowed = (id: string) => navAllowed(navPermissions[id], hasPermission);
+    const isActive = (href: string): boolean => isActiveHref(currentPath, href);
+
+    const navCommandItems = useMemo<NavCommandItem[]>(
+        () =>
+            configuredGroups.flatMap((group) =>
+                group.items
+                    .filter((item) => allowed(item.id))
+                    .map((item) => ({ id: item.id, label: item.label, href: item.href })),
+            ),
+        [configuredGroups, navPermissions, hasPermission],
+    );
+    const navigate = useCallback((href: string) => router.visit(withBase(href)), []);
+    const assign = useCallback((url: string) => window.location.assign(url), []);
+    const sidebarPins = useMemo(
+        () => pins.sidebarPins(isActive),
+        [pins.pinned, apps, currentAppId, currentPath],
+    );
+    const paletteCommands = useMemo(
+        () =>
+            buildChromeCommands(
+                { pins: sidebarPins, navItems: navCommandItems, apps },
+                { visit: navigate, assign },
+            ),
+        [sidebarPins, navCommandItems, apps, navigate, assign],
+    );
+    useRegisterCommands(paletteCommands);
+
+    const platformUrl = shared?.platformUrl;
+    const appManifests = useMemo(() => toAppManifests(apps, platformUrl), [apps, platformUrl]);
+    const appCategories = useMemo(() => toAppCategories(apps), [apps]);
+    const notificationItems = useMemo(
+        () => toNotificationItems(notifications, apps, undefined, platformUrl),
+        [notifications, apps, platformUrl],
+    );
+    const collapsed = preferences.chrome?.sidebarCollapsed ?? false;
+    const setCollapsed = (next: boolean) => {
+        void update({ chrome: { sidebarCollapsed: next } });
+    };
+    const [mobileOpen, setMobileOpen] = useState(false);
+
+    const handleSignOut = async (): Promise<void> => {
+        await api.post('/api/v1/auth/logout').catch(() => undefined);
+        window.location.assign(shared?.loginUrl ?? '/');
+    };
+
+    if (!user) {
+        return <>{children}</>;
+    }
+
+    const initials = (user.name ?? user.email)
+        .split(/\s+/)
+        .map((s) => s.charAt(0))
+        .slice(0, 2)
+        .join('')
+        .toUpperCase();
+
+    const topbarUser = {
+        name: user.name ?? user.email,
+        email: user.email,
+        initials,
+    };
+
+    const navGroups: NavGroup[] = configuredGroups
+        .map((g) => ({
+            ...g,
+            items: g.items
+                .filter((item) => allowed(item.id))
+                .map((item) => ({ ...item, isActive: isActive(item.href) })),
+        }))
+        .filter((g) => g.items.length > 0);
+
+    return (
+        <AppShell
+            variant="app"
+            collapsed={collapsed}
+            sidebar={
+                <Sidebar
+                    navGroups={navGroups}
+                    pinned={sidebarPins}
+                    sections={pins.sections}
+                    collapsed={collapsed}
+                    onCollapsedChange={setCollapsed}
+                    mobileOpen={mobileOpen}
+                    onMobileOpenChange={setMobileOpen}
+                    isPinned={pins.isPinned}
+                    onPin={pins.pin}
+                    onUnpin={pins.unpinItem}
+                    onUnpinPinned={pins.unpin}
+                    onArrange={pins.arrange}
+                    onAddSection={pins.addSection}
+                    onRenameSection={pins.renameSection}
+                    onRemoveSection={pins.removeSection}
+                    logo={
+                        <div className="flex flex-col gap-2 w-full min-w-0 text-sidebar-accent-foreground">
+                            <div className="flex items-center justify-between gap-2 w-full min-w-0">
+                                <TenantSwitcher compact={collapsed} />
+                                <ThemeToggle compact />
+                            </div>
+                            {sidebarExtra?.(collapsed)}
+                        </div>
+                    }
+                />
+            }
+            topbar={
+                <Topbar
+                    apps={appManifests}
+                    appCategories={appCategories}
+                    currentAppId={currentAppId}
+                    appsError={appsError ? 'Nie udało się pobrać listy aplikacji.' : null}
+                    onAppsRetry={refreshApps}
+                    notifications={notificationItems}
+                    unreadCount={unreadCount}
+                    user={topbarUser}
+                    sidebarCollapsed={collapsed}
+                    profileUrl="/profile"
+                    settingsUrl="/settings"
+                    onNotificationRead={markAsRead}
+                    onNotificationReadAll={markAllAsRead}
+                    onSignOut={handleSignOut}
+                    onMenuOpen={() => setMobileOpen(true)}
+                />
+            }
+        >
+            {children}
+        </AppShell>
+    );
+}

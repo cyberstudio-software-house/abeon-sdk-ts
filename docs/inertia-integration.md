@@ -136,3 +136,49 @@ Backend serves `GET /api/v1/auth/apps` from `abeon-auth`, which reads the catalo
 
 - [`nextjs-integration.md`](nextjs-integration.md) — sibling document for the Next.js variant.
 - [`synchronization.md`](synchronization.md) — PHP ↔ TS contract maintenance flow.
+
+## Shared chrome: `@abeon/sdk-ts/inertia`
+
+The layout, sidebar, switchers, theme, pins, palette helpers, error pages and the account and
+administration pages come from the package; the application keeps its navigation, its own screens
+and its Blade view.
+
+```tsx
+import { ChromeProvider, ThemeEffect, focusMainAfterNavigation, prefixVisitUrl, setBasePath } from '@abeon/sdk-ts/inertia';
+import { defaultNavGroups, navPermissions } from '@/config/nav';
+
+<ChromeProvider navGroups={defaultNavGroups} navPermissions={navPermissions} sidebarExtra={(collapsed) => <SiteSwitcher compact={collapsed} />}>
+    <App {...props} />
+</ChromeProvider>
+```
+
+Pages are registered by Inertia name, so each stays a one-line file in `resources/js/Pages`:
+
+```tsx
+export { ProfilePage as default } from '@abeon/sdk-ts/inertia';
+```
+
+| Inertia page | Export |
+| --- | --- |
+| `Errors/403`, `Errors/404`, `Errors/500` | `ForbiddenPage`, `NotFoundPage`, `ServerErrorPage` |
+| `Errors/WrongOrganisation` | `WrongOrganisationPage` |
+| `Admin/Organisation`, `Admin/Roles` | `AdminOrganisationPage`, `AdminRolesPage` |
+| `Profile`, `Settings`, `Store` | `ProfilePage`, `SettingsPage`, `StorePage` |
+
+### Upgrading an application copied from the boilerplate
+
+Delete `Layouts/{Chrome,Sidebar}.tsx`; `components/{DocumentTitle,Link,PageHeader,ThemeEffect,ThemeToggle,TenantSwitcher}.tsx`
+and `components/files/FocalPointPicker.tsx`; `lib/{admin-roles,base-path,chrome-mappers,echo,focus-after-navigation,labels,palette-commands,use-accent,use-pin-actions}`;
+`Pages/Errors/ErrorPage.tsx`, and the tests of all of them. Then:
+
+- import those names from `@abeon/sdk-ts/inertia`; `useAdminRoles({ autoLoad })` and
+  `useAdminUsers().invite/setRoles` from `@abeon/sdk-ts/react` replace `lib/admin-roles`;
+- `config/nav.ts` keeps `defaultNavGroups` (built with `navItem`) and `navPermissions`;
+  `isActiveHref` and `navAllowed(navPermissions[id], hasPermission)` come from the package;
+- `types.d.ts`: `abeon: AbeonPageProps`, and remove the `declare module '@abeon/sdk-ts'` augmentation;
+- `vitest.config.ts`: add `/@abeon\/sdk-ts/` to `server.deps.inline`, so `vi.mock('@inertiajs/react')`
+  and `vi.mock('@abeon/ui')` reach the package; mock the layout with
+  `vi.mock('@abeon/sdk-ts/inertia', async (importOriginal) => ({ ...(await importOriginal()), Chrome: … }))`;
+- `tailwind.config.ts`: add `./node_modules/@abeon/sdk-ts/dist/inertia/**/*.js` to `content`;
+- `app.blade.php`: set `data-accent` from `chrome.accent` and, when it is empty, inline the script
+  `accentHeadScript(orgId)` returns (it reads `abeon:accent:{orgId}`, which `useAccent` writes).
