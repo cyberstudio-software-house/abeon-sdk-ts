@@ -40,6 +40,14 @@ describe('useAdminRoles', () => {
         expect(result.current.permissions[0]?.name).toBe('cms.pages.publish');
     });
 
+    it('fetches nothing for a screen whose user may not read roles', async () => {
+        const { client, get } = fakeApi();
+        renderHook(() => useAdminRoles({ autoLoad: false }), { wrapper: wrapper(client) });
+
+        await new Promise((resolve) => setTimeout(resolve, 0));
+        expect(get).not.toHaveBeenCalledWith('/api/v1/auth/admin/roles');
+    });
+
     it('creates and edits by name, and surfaces the refusal of a delete', async () => {
         const { client, post, patch } = fakeApi();
         const { result } = renderHook(() => useAdminRoles(), { wrapper: wrapper(client) });

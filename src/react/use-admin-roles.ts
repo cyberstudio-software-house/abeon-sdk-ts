@@ -11,6 +11,12 @@ export interface RoleInput {
     permissions: string[];
 }
 
+export interface UseAdminRolesOptions {
+    path?: string;
+    /** Fetch on mount and on a tenant switch. Default `true`; `false` for a screen whose user may not read roles. */
+    autoLoad?: boolean;
+}
+
 export interface UseAdminRolesReturn {
     /** Roles of the **current** organisation. */
     roles: Role[];
@@ -32,7 +38,9 @@ export interface UseAdminRolesReturn {
  * system roles, held roles and the last administrator, the 403 for granting what the
  * editor does not hold — and refresh the list afterwards.
  */
-export function useAdminRoles(path = '/api/v1/auth/admin'): UseAdminRolesReturn {
+export function useAdminRoles(options: UseAdminRolesOptions = {}): UseAdminRolesReturn {
+    const path = options.path ?? '/api/v1/auth/admin';
+    const autoLoad = options.autoLoad ?? true;
     const api = useApi();
     const tenantEpoch = useContext(AbeonContext)?.tenantEpoch ?? 0;
     const [roles, setRoles] = useState<Role[]>([]);
@@ -78,8 +86,10 @@ export function useAdminRoles(path = '/api/v1/auth/admin'): UseAdminRolesReturn 
     const remove = useCallback((name: string) => write(() => api.delete(`${path}/roles/${encodeURIComponent(name)}`)), [api, path, write]);
 
     useEffect(() => {
-        void refresh();
-    }, [refresh, tenantEpoch]);
+        if (autoLoad) {
+            void refresh();
+        }
+    }, [autoLoad, refresh, tenantEpoch]);
 
     return { roles, permissions, loading, error, refresh, create, update, remove };
 }

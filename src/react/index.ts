@@ -45,7 +45,12 @@ export {
     type InviteInput,
     type InviteResult,
 } from './use-admin-users.js';
-export { useAdminRoles, type RoleInput, type UseAdminRolesReturn } from './use-admin-roles.js';
+export {
+    useAdminRoles,
+    type RoleInput,
+    type UseAdminRolesOptions,
+    type UseAdminRolesReturn,
+} from './use-admin-roles.js';
 export {
     useStore,
     type UseStoreOptions,
