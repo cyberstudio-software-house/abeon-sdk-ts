@@ -29,6 +29,7 @@ export type { UserJwtPayload, ServiceJwtPayload, AbeonJwtPayload } from './jwt.j
 export type {
     Preferences,
     ChromePreferences,
+    PreferencesPatch,
     PinnedItem,
     PinnedSection,
     RecentEntry,

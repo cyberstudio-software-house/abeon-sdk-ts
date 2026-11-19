@@ -18,4 +18,6 @@ export interface Tenant {
     current?: boolean | null;
     /** Where this organisation's applications are served (ADR-0031 §2); the switcher sends the browser here. */
     host?: string;
+    /** The organisation's theme profile (`@abeon/ui` accent name); null is the default. */
+    accent?: string | null;
 }

@@ -23,6 +23,15 @@ export interface ChromePreferences {
     theme?: ThemePreference;
     sidebarCollapsed?: boolean;
     recents?: RecentEntry[];
+    /** The user's theme profile (`@abeon/ui` accent name); null follows the organisation's. */
+    accent?: string | null;
+}
+
+/** What `usePreferences().update()` accepts: `chrome` typed, other namespaces free-form, `version` left to the server. */
+export interface PreferencesPatch {
+    version?: never;
+    chrome?: ChromePreferences;
+    [namespace: string]: unknown;
 }
 
 /**

@@ -8,7 +8,7 @@ import {
     type ReactNode,
 } from 'react';
 import { AbeonError } from '../errors.js';
-import type { Preferences } from '../types/preferences.js';
+import type { Preferences, PreferencesPatch } from '../types/preferences.js';
 import { PREFERENCES_DEFAULTS } from '../types/preferences.js';
 import { AbeonContext } from './context.js';
 import { useApi } from './use-api.js';
@@ -31,7 +31,7 @@ export interface UsePreferencesReturn {
      * to the server. Optimistic — the in-memory state updates immediately;
      * on failure the previous state is restored.
      */
-    update: (patch: Partial<Preferences>) => Promise<void>;
+    update: (patch: PreferencesPatch) => Promise<void>;
     /** Re-fetch from the server. */
     refresh: () => Promise<void>;
 }
@@ -131,7 +131,7 @@ function usePreferencesState(
     }, [active, api, path, setPreferences, user]);
 
     const update = useCallback(
-        async (patch: Partial<Preferences>) => {
+        async (patch: PreferencesPatch) => {
             if (!active || !user) return;
             const before = current.current;
             const optimistic = mergeTopLevel(before, patch);
@@ -178,7 +178,7 @@ function isPreferences(value: unknown): value is Preferences {
     );
 }
 
-function mergeTopLevel(base: Preferences, patch: Partial<Preferences>): Preferences {
+function mergeTopLevel(base: Preferences, patch: PreferencesPatch): Preferences {
     const result: Preferences = { ...base };
     for (const [key, value] of Object.entries(patch)) {
         if (key === 'version') continue;
