@@ -3,6 +3,14 @@
 All notable changes to `@abeon/sdk-ts` are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/); this package is pre-1.0.
 
+## [0.12.1] — 2026-11-26
+
+### Changed
+
+- The active sidebar item is marked the way `AppSidebar` in abeon-ui marks it: the sidebar accent
+  background with a 3px bar in the profile accent, instead of a full fill in the accent. Buttons,
+  links and focus are the one action colour (abeon-ui 1.11.0).
+
 ## [0.12.0] — 2026-11-19
 
 ### Added

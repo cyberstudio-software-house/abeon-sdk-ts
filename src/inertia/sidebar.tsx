@@ -48,9 +48,11 @@ type NavProps = Omit<
 
 const linkClass = (isActive: boolean, collapsed: boolean) =>
     cn(
-        'flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors',
+        'relative flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors',
         'hover:bg-sidebar-accent hover:text-sidebar-accent-foreground',
-        isActive ? 'bg-sidebar-primary text-sidebar-primary-foreground' : 'text-sidebar-foreground',
+        isActive
+            ? 'bg-sidebar-accent font-semibold text-sidebar-accent-foreground before:absolute before:inset-y-2 before:left-0 before:w-[3px] before:rounded-full before:bg-sidebar-primary'
+            : 'text-sidebar-foreground',
         collapsed && 'justify-center px-0 w-11 h-11',
     );
 
