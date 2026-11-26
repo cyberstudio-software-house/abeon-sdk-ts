@@ -4,6 +4,9 @@ import { render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { Chrome, ChromeProvider } from '../../src/inertia/chrome.js';
 import { navItem } from '../../src/inertia/nav.js';
+import type { PinnedItem } from '../../src/types/preferences.js';
+
+let pinned: PinnedItem[] = [];
 
 const user = {
     id: '1',
@@ -43,7 +46,7 @@ vi.mock('@abeon/sdk-ts/react', () => ({
     useCurrentApp: () => 'cms',
     useRegisterCommands: vi.fn(),
     useTenant: () => ({ tenants: [], currentTenant: null }),
-    usePinnedItems: () => ({ pinned: [], sections: [], busy: false, savePins: vi.fn() }),
+    usePinnedItems: () => ({ pinned, sections: [], busy: false, savePins: vi.fn() }),
     buildPinnedCommands: () => [],
     buildNavCommands: () => [],
     buildAppCommands: () => [],
@@ -80,5 +83,36 @@ describe('Chrome', () => {
         );
         expect(screen.queryByText('Sklep z aplikacjami')).not.toBeInTheDocument();
         expect(screen.getAllByText('Serwis: Główny').length).toBeGreaterThan(0);
+    });
+
+    it('hides a pinned shortcut to a screen the role may no longer open', () => {
+        pinned = [
+            { id: 'cms.pages', app: 'cms', label: 'Moje strony', href: '/pages', iconName: 'FileText', sectionId: 'default', order: 0 },
+            { id: 'cms.menus', app: 'cms', label: 'Moje menu', href: '/menus/3/pl/edit', iconName: 'Kanban', sectionId: 'default', order: 1 },
+        ];
+
+        render(
+            <ChromeProvider
+                navGroups={[
+                    {
+                        id: 'main',
+                        items: [
+                            navItem('pages', 'Strony', '/pages', 'FileText'),
+                            navItem('menus', 'Menu', '/menus', 'Kanban'),
+                        ],
+                    },
+                ]}
+                navPermissions={{ pages: 'cms.pages.read', menus: 'cms.menus.write' }}
+            >
+                <Chrome>
+                    <p>Treść</p>
+                </Chrome>
+            </ChromeProvider>,
+        );
+
+        expect(screen.getAllByText('Moje strony').length).toBeGreaterThan(0);
+        expect(screen.queryByText('Moje menu')).not.toBeInTheDocument();
+        expect(screen.queryByText('Menu')).not.toBeInTheDocument();
+        pinned = [];
     });
 });

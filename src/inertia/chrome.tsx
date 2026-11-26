@@ -79,9 +79,20 @@ export function Chrome({ children }: { children: ReactNode }) {
     );
     const navigate = useCallback((href: string) => router.visit(withBase(href)), []);
     const assign = useCallback((url: string) => window.location.assign(url), []);
+    const forbiddenHrefs = useMemo(
+        () => configuredGroups.flatMap((group) => group.items.filter((item) => !allowed(item.id)).map((item) => item.href)),
+        [configuredGroups, navPermissions, hasPermission],
+    );
     const sidebarPins = useMemo(
-        () => pins.sidebarPins(isActive),
-        [pins.pinned, apps, currentAppId, currentPath],
+        () =>
+            pins
+                .sidebarPins(isActive)
+                .filter(
+                    (pin) =>
+                        pin.target.kind !== 'visit' ||
+                        !forbiddenHrefs.some((href) => isActiveHref(stripBase(pin.target.href), href)),
+                ),
+        [pins.pinned, apps, currentAppId, currentPath, forbiddenHrefs],
     );
     const paletteCommands = useMemo(
         () =>

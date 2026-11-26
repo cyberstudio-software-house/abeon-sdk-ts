@@ -3,6 +3,13 @@
 All notable changes to `@abeon/sdk-ts` are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/); this package is pre-1.0.
 
+## [0.12.2] — 2026-11-26
+
+### Fixed
+
+- A pinned shortcut to a screen of this application that the user's role may not open (its nav item
+  is filtered out by `navPermissions`) is no longer shown in the sidebar or the command palette.
+
 ## [0.12.1] — 2026-11-26
 
 ### Changed
