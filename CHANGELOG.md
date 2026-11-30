@@ -3,6 +3,13 @@
 All notable changes to `@abeon/sdk-ts` are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/); this package is pre-1.0.
 
+## [0.14.0] — 2026-11-30
+
+### Added
+
+- Labelled sidebar groups fold and unfold from their header. What the user folded is kept per
+  application in the `sidebarGroups` preferences namespace; a group holding the current page stays open.
+
 ## [0.13.0] — 2026-11-30
 
 ### Changed
