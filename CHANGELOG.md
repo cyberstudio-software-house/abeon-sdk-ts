@@ -3,6 +3,16 @@
 All notable changes to `@abeon/sdk-ts` are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/); this package is pre-1.0.
 
+## [0.13.0] — 2026-11-30
+
+### Changed
+
+- The notification bell says "Nie udało się wczytać powiadomień." with a retry when loading fails,
+  instead of an empty list (abeon-ui 1.12.0, now the minimum).
+- The settings page is titled "Moje preferencje", the same as the user menu link.
+- The roles list shows how many permissions each role grants per application instead of a truncated
+  list of labels; the full list is in the tooltip. The role editor counts the ticked permissions in each group.
+
 ## [0.12.2] — 2026-11-26
 
 ### Fixed
