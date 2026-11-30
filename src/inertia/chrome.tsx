@@ -87,7 +87,10 @@ export function Chrome({ children }: { children: ReactNode }) {
     const navigate = useCallback((href: string) => router.visit(withBase(href)), []);
     const assign = useCallback((url: string) => window.location.assign(url), []);
     const forbiddenHrefs = useMemo(
-        () => configuredGroups.flatMap((group) => group.items.filter((item) => !allowed(item.id)).map((item) => item.href)),
+        () =>
+            configuredGroups.flatMap((group) =>
+                group.items.filter((item) => !allowed(item.id)).map((item) => item.href),
+            ),
         [configuredGroups, navPermissions, hasPermission],
     );
     const sidebarPins = useMemo(
@@ -97,7 +100,9 @@ export function Chrome({ children }: { children: ReactNode }) {
                 .filter(
                     (pin) =>
                         pin.target.kind !== 'visit' ||
-                        !forbiddenHrefs.some((href) => isActiveHref(stripBase(pin.target.href), href)),
+                        !forbiddenHrefs.some((href) =>
+                            isActiveHref(stripBase(pin.target.href), href),
+                        ),
                 ),
         [pins.pinned, apps, currentAppId, currentPath, forbiddenHrefs],
     );
@@ -121,6 +126,15 @@ export function Chrome({ children }: { children: ReactNode }) {
     const collapsed = preferences.chrome?.sidebarCollapsed ?? false;
     const setCollapsed = (next: boolean) => {
         void update({ chrome: { sidebarCollapsed: next } });
+    };
+    const closedGroups =
+        (preferences['sidebarGroups'] as Record<string, string[]> | undefined)?.[currentAppId] ??
+        [];
+    const toggleGroup = (groupId: string) => {
+        const next = closedGroups.includes(groupId)
+            ? closedGroups.filter((id) => id !== groupId)
+            : [...closedGroups, groupId];
+        void update({ sidebarGroups: { [currentAppId]: next } });
     };
     const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -166,6 +180,8 @@ export function Chrome({ children }: { children: ReactNode }) {
                     sections={pins.sections}
                     collapsed={collapsed}
                     onCollapsedChange={setCollapsed}
+                    closedGroups={closedGroups}
+                    onGroupToggle={currentAppId ? toggleGroup : undefined}
                     mobileOpen={mobileOpen}
                     onMobileOpenChange={setMobileOpen}
                     isPinned={pins.isPinned}

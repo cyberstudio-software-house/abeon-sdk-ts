@@ -27,6 +27,9 @@ export interface SidebarProps {
     sections: PinnedSection[];
     collapsed: boolean;
     onCollapsedChange: (collapsed: boolean) => void;
+    /** Labelled groups the user folded; a group holding the current page stays open. */
+    closedGroups?: string[];
+    onGroupToggle?: (groupId: string) => void;
     mobileOpen: boolean;
     onMobileOpenChange: (open: boolean) => void;
     logo?: ReactNode;
@@ -117,6 +120,8 @@ function Nav({
     pinned,
     sections,
     collapsed,
+    closedGroups = [],
+    onGroupToggle,
     isPinned,
     onPin,
     onUnpin,
@@ -132,28 +137,56 @@ function Nav({
 
     return (
         <nav className="scrollbar-subtle flex-1 overflow-y-auto px-2 py-2">
-            {navGroups.map((group) => (
-                <div key={group.id} className="mb-2">
-                    {group.label && !collapsed && (
-                        <div className="px-3 py-2 text-xs font-medium uppercase tracking-wider text-sidebar-muted">
-                            {group.label}
-                        </div>
-                    )}
-                    <div className={cn('space-y-0.5', collapsed && 'flex flex-col items-center')}>
-                        {group.items.map((item) => (
-                            <NavItemRow
-                                key={item.id}
-                                item={item}
-                                collapsed={collapsed}
-                                sections={sections}
-                                isPinned={isPinned}
-                                onPin={onPin}
-                                onUnpin={onUnpin}
-                            />
-                        ))}
+            {navGroups.map((group) => {
+                const foldable = Boolean(group.label && onGroupToggle && !collapsed);
+                const open =
+                    !foldable ||
+                    !closedGroups.includes(group.id) ||
+                    group.items.some((item) => item.isActive);
+
+                return (
+                    <div key={group.id} className="mb-2">
+                        {group.label && !collapsed && !foldable && (
+                            <div className="px-3 py-2 text-xs font-medium uppercase tracking-wider text-sidebar-muted">
+                                {group.label}
+                            </div>
+                        )}
+                        {foldable && (
+                            <button
+                                type="button"
+                                aria-expanded={open}
+                                onClick={() => onGroupToggle?.(group.id)}
+                                className="flex w-full items-center justify-between rounded-md px-3 py-2 text-xs font-medium uppercase tracking-wider text-sidebar-muted hover:text-sidebar-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring"
+                            >
+                                {group.label}
+                                <span aria-hidden className="text-sm normal-case tracking-normal">
+                                    {open ? '−' : `+ ${group.items.length}`}
+                                </span>
+                            </button>
+                        )}
+                        {open && (
+                            <div
+                                className={cn(
+                                    'space-y-0.5',
+                                    collapsed && 'flex flex-col items-center',
+                                )}
+                            >
+                                {group.items.map((item) => (
+                                    <NavItemRow
+                                        key={item.id}
+                                        item={item}
+                                        collapsed={collapsed}
+                                        sections={sections}
+                                        isPinned={isPinned}
+                                        onPin={onPin}
+                                        onUnpin={onUnpin}
+                                    />
+                                ))}
+                            </div>
+                        )}
                     </div>
-                </div>
-            ))}
+                );
+            })}
 
             <SidebarPinnedSections
                 sections={sections}
