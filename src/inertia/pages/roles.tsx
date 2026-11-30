@@ -32,6 +32,19 @@ function groupByService(permissions: PermissionEntry[]): [string, PermissionEntr
     );
 }
 
+function permissionCount(n: number): string {
+    const tens = n % 100;
+    const ones = n % 10;
+    const word =
+        n === 1
+            ? 'uprawnienie'
+            : ones >= 2 && ones <= 4 && (tens < 12 || tens > 14)
+              ? 'uprawnienia'
+              : 'uprawnień';
+
+    return `${n} ${word}`;
+}
+
 export function AdminRolesPage() {
     const { roles, permissions, loading, create, update, remove } = useAdminRoles();
     const { hasPermission } = useAuth();
@@ -40,6 +53,17 @@ export function AdminRolesPage() {
 
     const groups = groupByService(permissions);
     const labelOf = (name: string) => permissions.find((p) => p.name === name)?.label ?? name;
+    const summary = (role: Role): string => {
+        if (role.permissions.length === 0) return 'Bez uprawnień';
+        const parts = groups
+            .map(([service, entries]) => {
+                const held = entries.filter((p) => role.permissions.includes(p.name)).length;
+                return held === 0 ? null : `${SERVICE_LABELS[service] ?? service} ${held}/${entries.length}`;
+            })
+            .filter((part): part is string => part !== null);
+
+        return [permissionCount(role.permissions.length), ...parts].join(' · ');
+    };
 
     const run = async (action: () => Promise<void>, done: string) => {
         setBusy(true);
@@ -138,7 +162,11 @@ export function AdminRolesPage() {
                         {groups.map(([service, entries]) => (
                             <fieldset key={service} className="space-y-2">
                                 <legend className="text-sm font-medium">
-                                    {SERVICE_LABELS[service] ?? service}
+                                    {SERVICE_LABELS[service] ?? service}{' '}
+                                    <span className="font-normal text-muted-foreground">
+                                        ({entries.filter((p) => draft.permissions.includes(p.name)).length}/
+                                        {entries.length})
+                                    </span>
                                 </legend>
                                 <div className="grid gap-2 sm:grid-cols-2">
                                     {entries.map((p) => {
@@ -215,9 +243,11 @@ export function AdminRolesPage() {
                                             </Badge>
                                         )}
                                     </span>
-                                    <span className="block truncate text-xs text-muted-foreground">
-                                        {role.permissions.map(labelOf).join(' · ') ||
-                                            'Bez uprawnień'}
+                                    <span
+                                        className="block text-xs text-muted-foreground"
+                                        title={role.permissions.map(labelOf).join('\n')}
+                                    >
+                                        {summary(role)}
                                     </span>
                                 </button>
                                 <div className="flex shrink-0 items-center">

@@ -60,7 +60,14 @@ export function Chrome({ children }: { children: ReactNode }) {
     const pins = usePinActions();
     const { preferences, update } = usePreferences();
     useAccent();
-    const { notifications, unreadCount, markAsRead, markAllAsRead } = useNotifications({
+    const {
+        notifications,
+        unreadCount,
+        error: notificationsError,
+        refresh: refreshNotifications,
+        markAsRead,
+        markAllAsRead,
+    } = useNotifications({
         echo: echoFor(reverb),
     });
     const currentAppId = useCurrentApp() ?? '';
@@ -188,6 +195,10 @@ export function Chrome({ children }: { children: ReactNode }) {
                     appsError={appsError ? 'Nie udało się pobrać listy aplikacji.' : null}
                     onAppsRetry={refreshApps}
                     notifications={notificationItems}
+                    notificationsError={
+                        notificationsError ? 'Nie udało się wczytać powiadomień.' : null
+                    }
+                    onNotificationsRetry={() => void refreshNotifications()}
                     unreadCount={unreadCount}
                     user={topbarUser}
                     sidebarCollapsed={collapsed}

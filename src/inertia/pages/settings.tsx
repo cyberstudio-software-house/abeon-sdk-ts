@@ -35,7 +35,7 @@ export function SettingsPage() {
             <div className="space-y-4 max-w-3xl">
                 <PageHeader
                     className="mb-0"
-                    title="Ustawienia"
+                    title="Moje preferencje"
                     description="Zapisywane dla Ciebie w tej organizacji i wspólne dla wszystkich jej aplikacji."
                 />
 

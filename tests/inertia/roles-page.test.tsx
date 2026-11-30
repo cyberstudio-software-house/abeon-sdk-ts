@@ -57,7 +57,8 @@ describe('Admin/Roles', () => {
     it('lists roles with what they grant and offers deletion only for custom ones', () => {
         render(<AdminRoles />);
 
-        expect(screen.getByText('CMS: podgląd stron')).toBeInTheDocument();
+        expect(screen.getByText('1 uprawnienie · CMS 1/3')).toHaveAttribute('title', 'CMS: podgląd stron');
+        expect(screen.getByText('1 uprawnienie · Platforma 1/1')).toBeInTheDocument();
         expect(screen.getAllByRole('button', { name: 'Więcej akcji' })).toHaveLength(1);
         expect(screen.getByText('systemowa')).toBeInTheDocument();
     });
@@ -67,7 +68,7 @@ describe('Admin/Roles', () => {
         await userEvent.click(screen.getByRole('button', { name: 'Nowa rola' }));
         const form = screen.getByRole('form', { name: 'Nowa rola' });
 
-        expect(within(form).getByText('CMS')).toBeInTheDocument();
+        expect(within(form).getByText((_, el) => el?.tagName === 'LEGEND' && el.textContent === 'CMS (0/3)')).toBeInTheDocument();
         expect(within(form).getByRole('checkbox', { name: 'CMS: publikacja' })).toBeDisabled();
 
         await userEvent.type(within(form).getByLabelText('Nazwa'), 'Redaktor');
