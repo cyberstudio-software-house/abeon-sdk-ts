@@ -3,6 +3,28 @@
 All notable changes to `@abeon/sdk-ts` are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/); this package is pre-1.0.
 
+## [0.15.0] — 2026-12-01
+
+### Added
+
+- Command palette: "Ustawienia", "Motyw jasny / ciemny / systemowy" and "Zmień organizację na …" (when the
+  user can switch). An application adds its own create commands with `useRegisterCommands`, e.g.
+  `{ id: 'cms.create.page', title: 'Nowa strona', group: 'Utwórz', icon: 'file-plus', run: ({ close }) => { close(); router.visit(withBase('/pages/create')); } }`
+  inside a `useMemo`, so the palette lists them while the page is mounted.
+- `useOrganisationSwitch()` from `@abeon/sdk-ts/inertia`, the switcher's logic for other entry points.
+
+### Changed
+
+- Roles: deleting a role asks first and names the consequence; permissions are grouped per application with
+  "Zaznacz wszystkie"; a permission the editor cannot grant says why under its label; the submit button reads
+  "Utwórz rolę" / "Zapisz rolę"; server validation errors appear at the fields.
+- Store: disabling an application asks first ("Aplikacja zniknie z przełącznika wszystkich osób w
+  organizacji. Dane zostają."); card buttons are outline ("Włącz" / "Wyłącz") and the active filter is
+  secondary, so the page has no competing solid buttons.
+- Organisation: validation errors appear at the fields.
+- Toasts read verb first ("Włączono aplikację CMS", "Utworzono rolę Redakcja"); failures use the abeon-ui
+  `toastError` variant. abeon-ui 1.13.1 is now the minimum.
+
 ## [0.14.0] — 2026-11-30
 
 ### Added
