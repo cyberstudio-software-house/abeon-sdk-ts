@@ -7,10 +7,12 @@ import {
     Button,
     Card,
     CardContent,
+    ConfirmDialog,
     EmptyState,
     SearchInput,
     cn,
     toast,
+    toastError,
 } from '@cyberstudio-software-house/ui';
 import { PageHeader } from '../page-header.js';
 import { Chrome } from '../chrome.js';
@@ -31,6 +33,7 @@ export function StorePage() {
     const [query, setQuery] = useState('');
     const [status, setStatus] = useState<StatusFilter>('all');
     const [category, setCategory] = useState('all');
+    const [disabling, setDisabling] = useState<{ name: string; label: string } | null>(null);
 
     const categories = useMemo(
         () =>
@@ -59,11 +62,14 @@ export function StorePage() {
         try {
             await setEnabled(name, next);
             toast({
-                title: next ? 'Aplikacja dodana' : 'Aplikacja usunięta',
-                description: currentTenant ? `${label} — ${currentTenant.name}` : label,
+                title: `${next ? 'Włączono' : 'Wyłączono'} aplikację ${label}`,
+                description: currentTenant?.name,
             });
         } catch {
-            toast({ title: 'Nie udało się zmienić stanu', description: label });
+            toastError(
+                `Nie ${next ? 'włączono' : 'wyłączono'} aplikacji ${label}`,
+                'Spróbuj ponownie za chwilę.',
+            );
         } finally {
             setPending((p) => ({ ...p, [name]: false }));
         }
@@ -105,7 +111,8 @@ export function StorePage() {
                                     {STATUS_FILTERS.map((f) => (
                                         <Button
                                             key={f.id}
-                                            variant={status === f.id ? 'default' : 'outline'}
+                                            variant={status === f.id ? 'secondary' : 'ghost'}
+                                            aria-pressed={status === f.id}
                                             size="sm"
                                             onClick={() => setStatus(f.id)}
                                         >
@@ -119,6 +126,7 @@ export function StorePage() {
                                 <div className="flex flex-wrap gap-2">
                                     <Button
                                         variant={category === 'all' ? 'secondary' : 'ghost'}
+                                        aria-pressed={category === 'all'}
                                         size="sm"
                                         className="text-xs"
                                         onClick={() => setCategory('all')}
@@ -129,6 +137,7 @@ export function StorePage() {
                                         <Button
                                             key={cat}
                                             variant={category === cat ? 'secondary' : 'ghost'}
+                                            aria-pressed={category === cat}
                                             size="sm"
                                             className="text-xs"
                                             onClick={() => setCategory(cat)}
@@ -152,7 +161,11 @@ export function StorePage() {
                                         key={app.name}
                                         app={app}
                                         busy={pending[app.name] ?? false}
-                                        onToggle={toggle}
+                                        onToggle={(name, label, next) =>
+                                            next
+                                                ? void toggle(name, label, true)
+                                                : setDisabling({ name, label })
+                                        }
                                     />
                                 ))}
                             </div>
@@ -160,6 +173,17 @@ export function StorePage() {
                     </>
                 )}
             </div>
+            <ConfirmDialog
+                open={disabling !== null}
+                onOpenChange={(open) => !open && setDisabling(null)}
+                variant="destructive"
+                title={`Wyłączyć aplikację ${disabling?.label ?? ''}?`}
+                description="Aplikacja zniknie z przełącznika wszystkich osób w organizacji. Dane zostają."
+                confirmLabel="Wyłącz aplikację"
+                onConfirm={() => {
+                    if (disabling) void toggle(disabling.name, disabling.label, false);
+                }}
+            />
         </Chrome>
     );
 }
@@ -206,12 +230,12 @@ function AppCard({
 
                 <div className="mt-auto border-t pt-3">
                     <Button
-                        variant={enabled ? 'outline' : 'default'}
+                        variant="outline"
                         className="w-full"
                         disabled={busy}
                         onClick={() => onToggle(app.name, label, !enabled)}
                     >
-                        {busy ? '…' : enabled ? 'Wyłącz' : 'Dodaj do planu'}
+                        {busy ? '…' : enabled ? 'Wyłącz' : 'Włącz'}
                     </Button>
                 </div>
             </CardContent>

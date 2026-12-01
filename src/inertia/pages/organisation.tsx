@@ -8,11 +8,12 @@ import {
     PageSkeleton,
     isAccent,
     toast,
+    toastError,
     type AccentName,
 } from '@cyberstudio-software-house/ui';
 import { PageHeader } from '../page-header.js';
 import { Chrome } from '../chrome.js';
-import { problemOf } from '../problem.js';
+import { fieldErrorsOf, problemOf } from '../problem.js';
 
 interface Organisation {
     id: number;
@@ -29,6 +30,7 @@ export function AdminOrganisationPage() {
     const tenant = useTenant();
     const [draft, setDraft] = useState<Organisation | null>(null);
     const [busy, setBusy] = useState(false);
+    const [errors, setErrors] = useState<Record<string, string>>({});
 
     useEffect(() => {
         api.get<{ data: Organisation }>(PATH)
@@ -39,10 +41,10 @@ export function AdminOrganisationPage() {
                 }),
             )
             .catch((err: unknown) =>
-                toast({
-                    title: problemOf(err)?.title ?? 'Nie udało się wczytać organizacji',
-                    description: problemOf(err)?.detail,
-                }),
+                toastError(
+                    problemOf(err)?.title ?? 'Nie wczytano organizacji',
+                    problemOf(err)?.detail ?? undefined,
+                ),
             );
     }, [api]);
 
@@ -50,6 +52,7 @@ export function AdminOrganisationPage() {
         event.preventDefault();
         if (!draft) return;
         setBusy(true);
+        setErrors({});
         try {
             await api.patch(PATH, {
                 name: draft.name,
@@ -59,10 +62,11 @@ export function AdminOrganisationPage() {
             await tenant.refresh();
             toast({ title: 'Zapisano ustawienia organizacji' });
         } catch (err) {
-            toast({
-                title: problemOf(err)?.title ?? 'Nie udało się zapisać',
-                description: problemOf(err)?.detail,
-            });
+            setErrors(fieldErrorsOf(err));
+            toastError(
+                problemOf(err)?.title ?? 'Nie zapisano ustawień organizacji',
+                problemOf(err)?.detail ?? undefined,
+            );
         } finally {
             setBusy(false);
         }
@@ -85,7 +89,7 @@ export function AdminOrganisationPage() {
                         className="space-y-4 rounded-lg border bg-card p-4"
                     >
                         <div className="grid gap-3 sm:grid-cols-2">
-                            <Field id="org-name" label="Nazwa">
+                            <Field id="org-name" label="Nazwa" error={errors.name}>
                                 <Input
                                     id="org-name"
                                     compact
@@ -95,7 +99,12 @@ export function AdminOrganisationPage() {
                                     onChange={(e) => setDraft({ ...draft, name: e.target.value })}
                                 />
                             </Field>
-                            <Field id="org-logo" label="Adres logo" hint="Opcjonalnie, https://…">
+                            <Field
+                                id="org-logo"
+                                label="Adres logo"
+                                hint="Opcjonalnie, https://…"
+                                error={errors.logo_url}
+                            >
                                 <Input
                                     id="org-logo"
                                     compact
@@ -113,6 +122,11 @@ export function AdminOrganisationPage() {
                                 Dla wszystkich w organizacji; każdy może go zmienić dla siebie w
                                 Ustawieniach.
                             </p>
+                            {errors.accent && (
+                                <p role="alert" className="text-xs text-danger">
+                                    {errors.accent}
+                                </p>
+                            )}
                             <AccentPicker
                                 label="Profil motywu"
                                 disabled={busy}

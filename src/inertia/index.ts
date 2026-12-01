@@ -45,7 +45,7 @@ export { Link } from './link.js';
 export { PageHeader } from './page-header.js';
 export { ThemeEffect } from './theme-effect.js';
 export { ThemeToggle } from './theme-toggle.js';
-export { TenantSwitcher } from './tenant-switcher.js';
+export { TenantSwitcher, useOrganisationSwitch } from './tenant-switcher.js';
 export { FocalPointPicker } from './focal-point-picker.js';
 export { Chrome, ChromeProvider, type ChromeConfig, type AbeonPageProps } from './chrome.js';
 export { ErrorPage, ForbiddenPage, NotFoundPage, ServerErrorPage } from './pages/error-page.js';

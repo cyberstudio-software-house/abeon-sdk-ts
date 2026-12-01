@@ -4,16 +4,18 @@ import { useAdminRoles, useAuth } from '@abeon/sdk-ts/react';
 import {
     Badge,
     Button,
+    ConfirmDialog,
     EmptyState,
     Field,
     Input,
     PageSkeleton,
     toast,
+    toastError,
     RowActions,
 } from '@cyberstudio-software-house/ui';
 import { PageHeader } from '../page-header.js';
 import { Chrome } from '../chrome.js';
-import { problemOf } from '../problem.js';
+import { fieldErrorsOf, problemOf } from '../problem.js';
 
 const SERVICE_LABELS: Record<string, string> = { core: 'Platforma', cms: 'CMS' };
 
@@ -50,6 +52,8 @@ export function AdminRolesPage() {
     const { hasPermission } = useAuth();
     const [draft, setDraft] = useState<Draft | null>(null);
     const [busy, setBusy] = useState(false);
+    const [errors, setErrors] = useState<Record<string, string>>({});
+    const [deleting, setDeleting] = useState<Role | null>(null);
 
     const groups = groupByService(permissions);
     const labelOf = (name: string) => permissions.find((p) => p.name === name)?.label ?? name;
@@ -58,25 +62,27 @@ export function AdminRolesPage() {
         const parts = groups
             .map(([service, entries]) => {
                 const held = entries.filter((p) => role.permissions.includes(p.name)).length;
-                return held === 0 ? null : `${SERVICE_LABELS[service] ?? service} ${held}/${entries.length}`;
+                return held === 0
+                    ? null
+                    : `${SERVICE_LABELS[service] ?? service} ${held}/${entries.length}`;
             })
             .filter((part): part is string => part !== null);
 
         return [permissionCount(role.permissions.length), ...parts].join(' · ');
     };
 
-    const run = async (action: () => Promise<void>, done: string) => {
+    const run = async (action: () => Promise<void>, done: string, failed: string) => {
         setBusy(true);
+        setErrors({});
         try {
             await action();
             toast({ title: done });
             setDraft(null);
         } catch (err) {
             const problem = problemOf(err);
-            toast({
-                title: problem?.title ?? 'Nie udało się zapisać roli',
-                description: problem?.detail,
-            });
+            setErrors(fieldErrorsOf(err));
+            toastError(problem?.title ?? failed, problem?.detail ?? undefined);
+            throw err;
         } finally {
             setBusy(false);
         }
@@ -86,32 +92,35 @@ export function AdminRolesPage() {
         event.preventDefault();
         if (!draft) return;
         const input = { label: draft.label, permissions: draft.permissions };
-        void run(
+        run(
             () =>
                 draft.existing ? update(draft.name, input) : create({ ...input, name: draft.name }),
-            draft.existing ? 'Rola zapisana' : 'Rola utworzona',
-        );
+            `${draft.existing ? 'Zapisano' : 'Utworzono'} rolę ${draft.label}`,
+            draft.existing ? 'Nie zapisano roli' : 'Nie utworzono roli',
+        ).catch(() => undefined);
     };
 
-    const toggle = (name: string, on: boolean) =>
+    const toggle = (names: string[], on: boolean) =>
         setDraft((d) =>
             d
                 ? {
                       ...d,
                       permissions: on
-                          ? [...d.permissions, name]
-                          : d.permissions.filter((p) => p !== name),
+                          ? [...new Set([...d.permissions, ...names])]
+                          : d.permissions.filter((p) => !names.includes(p)),
                   }
                 : d,
         );
 
-    const edit = (role: Role) =>
+    const edit = (role: Role) => {
+        setErrors({});
         setDraft({
             name: role.name,
             label: role.label ?? role.name,
             permissions: role.permissions,
             existing: true,
         });
+    };
 
     return (
         <Chrome>
@@ -121,7 +130,14 @@ export function AdminRolesPage() {
                     description="Rola to zestaw uprawnień, który przypisujesz użytkownikom. Zmiana roli działa u wszystkich, którzy ją mają; odebranie uprawnienia kończy ich sesje."
                     actions={
                         !draft && (
-                            <Button size="sm" onClick={() => setDraft(blank)} disabled={loading}>
+                            <Button
+                                size="sm"
+                                onClick={() => {
+                                    setErrors({});
+                                    setDraft(blank);
+                                }}
+                                disabled={loading}
+                            >
                                 Nowa rola
                             </Button>
                         )
@@ -135,7 +151,7 @@ export function AdminRolesPage() {
                         className="space-y-4 rounded-lg border bg-card p-4"
                     >
                         <div className="grid gap-4 sm:grid-cols-2">
-                            <Field id="role-label" label="Nazwa">
+                            <Field id="role-label" label="Nazwa" error={errors.label}>
                                 <Input
                                     compact
                                     id="role-label"
@@ -145,7 +161,12 @@ export function AdminRolesPage() {
                                     onChange={(e) => setDraft({ ...draft, label: e.target.value })}
                                 />
                             </Field>
-                            <Field id="role-name" label="Identyfikator">
+                            <Field
+                                id="role-name"
+                                label="Identyfikator"
+                                hint="Małe litery, cyfry i myślniki, np. redakcja"
+                                error={errors.name}
+                            >
                                 <Input
                                     compact
                                     id="role-name"
@@ -153,56 +174,87 @@ export function AdminRolesPage() {
                                     disabled={draft.existing}
                                     pattern="[a-z0-9]+(-[a-z0-9]+)*"
                                     maxLength={64}
-                                    placeholder="np. redakcja"
                                     value={draft.name}
                                     onChange={(e) => setDraft({ ...draft, name: e.target.value })}
                                 />
                             </Field>
                         </div>
-                        {groups.map(([service, entries]) => (
-                            <fieldset key={service} className="space-y-2">
-                                <legend className="text-sm font-medium">
-                                    {SERVICE_LABELS[service] ?? service}{' '}
-                                    <span className="font-normal text-muted-foreground">
-                                        ({entries.filter((p) => draft.permissions.includes(p.name)).length}/
-                                        {entries.length})
-                                    </span>
-                                </legend>
-                                <div className="grid gap-2 sm:grid-cols-2">
-                                    {entries.map((p) => {
-                                        const held = hasPermission(p.name);
-                                        return (
-                                            <label
-                                                key={p.name}
-                                                className="flex items-start gap-2 text-sm"
-                                                title={
-                                                    held
-                                                        ? p.name
-                                                        : 'Nie masz tego uprawnienia, więc nie możesz go nadać'
-                                                }
-                                            >
-                                                <input
-                                                    type="checkbox"
-                                                    className="mt-0.5 h-4 w-4 accent-primary"
-                                                    checked={draft.permissions.includes(p.name)}
-                                                    disabled={
-                                                        !held && !draft.permissions.includes(p.name)
-                                                    }
-                                                    onChange={(e) =>
-                                                        toggle(p.name, e.target.checked)
-                                                    }
-                                                    aria-label={p.label}
-                                                />
-                                                <span>{p.label}</span>
-                                            </label>
-                                        );
-                                    })}
-                                </div>
-                            </fieldset>
-                        ))}
+                        {groups.map(([service, entries]) => {
+                            const grantable = entries
+                                .filter((p) => hasPermission(p.name))
+                                .map((p) => p.name);
+                            const allOn = grantable.every((name) =>
+                                draft.permissions.includes(name),
+                            );
+                            return (
+                                <fieldset key={service} className="relative space-y-2">
+                                    <legend className="text-sm font-medium">
+                                        {SERVICE_LABELS[service] ?? service}{' '}
+                                        <span className="font-normal text-muted-foreground">
+                                            (
+                                            {
+                                                entries.filter((p) =>
+                                                    draft.permissions.includes(p.name),
+                                                ).length
+                                            }
+                                            /{entries.length})
+                                        </span>
+                                    </legend>
+                                    {grantable.length > 1 && (
+                                        <Button
+                                            type="button"
+                                            variant="link"
+                                            size="sm"
+                                            className="absolute right-0 top-0 h-auto p-0"
+                                            onClick={() => toggle(grantable, !allOn)}
+                                        >
+                                            {allOn ? 'Odznacz wszystkie' : 'Zaznacz wszystkie'}
+                                        </Button>
+                                    )}
+                                    <div className="grid gap-2 sm:grid-cols-2">
+                                        {entries.map((p) => {
+                                            const held = hasPermission(p.name);
+                                            const checked = draft.permissions.includes(p.name);
+                                            return (
+                                                <label
+                                                    key={p.name}
+                                                    className="flex items-start gap-2 text-sm"
+                                                    title={p.name}
+                                                >
+                                                    <input
+                                                        type="checkbox"
+                                                        className="mt-0.5 h-4 w-4 accent-primary"
+                                                        checked={checked}
+                                                        disabled={!held && !checked}
+                                                        onChange={(e) =>
+                                                            toggle([p.name], e.target.checked)
+                                                        }
+                                                        aria-label={p.label}
+                                                    />
+                                                    <span>
+                                                        {p.label}
+                                                        {!held && (
+                                                            <span className="block text-xs text-muted-foreground">
+                                                                Nie masz tego uprawnienia, więc nie
+                                                                możesz go nadać
+                                                            </span>
+                                                        )}
+                                                    </span>
+                                                </label>
+                                            );
+                                        })}
+                                    </div>
+                                </fieldset>
+                            );
+                        })}
+                        {errors.permissions && (
+                            <p role="alert" className="text-xs text-danger">
+                                {errors.permissions}
+                            </p>
+                        )}
                         <div className="flex gap-2">
                             <Button type="submit" disabled={busy}>
-                                Zapisz
+                                {draft.existing ? 'Zapisz rolę' : 'Utwórz rolę'}
                             </Button>
                             <Button type="button" variant="outline" onClick={() => setDraft(null)}>
                                 Anuluj
@@ -261,11 +313,7 @@ export function AdminRolesPage() {
                                                           label: 'Usuń',
                                                           variant: 'danger',
                                                           disabled: busy,
-                                                          onClick: () =>
-                                                              void run(
-                                                                  () => remove(role.name),
-                                                                  'Rola usunięta',
-                                                              ),
+                                                          onClick: () => setDeleting(role),
                                                       },
                                                   ]
                                         }
@@ -277,6 +325,24 @@ export function AdminRolesPage() {
                     </ul>
                 )}
             </div>
+            <ConfirmDialog
+                open={deleting !== null}
+                onOpenChange={(open) => !open && setDeleting(null)}
+                variant="destructive"
+                title={`Usunąć rolę ${deleting?.label ?? deleting?.name ?? ''}?`}
+                description="Osoby z tą rolą stracą jej uprawnienia, a ich sesje zostaną zakończone."
+                confirmLabel="Usuń rolę"
+                onError={() => undefined}
+                onConfirm={() =>
+                    deleting
+                        ? run(
+                              () => remove(deleting.name),
+                              `Usunięto rolę ${deleting.label ?? deleting.name}`,
+                              'Nie usunięto roli',
+                          )
+                        : undefined
+                }
+            />
         </Chrome>
     );
 }

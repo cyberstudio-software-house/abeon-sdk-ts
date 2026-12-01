@@ -67,6 +67,40 @@ describe('buildChromeCommands', () => {
         ]);
     });
 
+    it('adds settings, theme and organisation commands after the applications', () => {
+        const setTheme = vi.fn();
+        const switchOrganisation = vi.fn();
+        const visit = vi.fn();
+        const commands = buildChromeCommands(
+            {
+                pins: [],
+                navItems: [],
+                apps: [],
+                organisations: [
+                    { id: 1, name: 'Acme', current: true },
+                    { id: 3, name: 'Veno-Med', current: false },
+                ],
+            },
+            { visit, assign: vi.fn(), setTheme, switchOrganisation },
+        );
+
+        expect(commands.map((c) => c.id)).toEqual([
+            'chrome.settings',
+            'chrome.theme.light',
+            'chrome.theme.dark',
+            'chrome.theme.system',
+            'chrome.organisation.3',
+        ]);
+        const close = vi.fn();
+        commands.find((c) => c.id === 'chrome.theme.dark')?.run?.({ close });
+        commands.find((c) => c.id === 'chrome.organisation.3')?.run?.({ close });
+        commands.find((c) => c.id === 'chrome.settings')?.run?.({ close });
+        expect(setTheme).toHaveBeenCalledWith('dark');
+        expect(switchOrganisation).toHaveBeenCalledWith(3, 'Veno-Med');
+        expect(visit).toHaveBeenCalledWith('/settings');
+        expect(close).toHaveBeenCalledTimes(3);
+    });
+
     it('visits an in-app pin and fully navigates to a pin in another application', () => {
         const t = targets();
         const [home, deals] = buildChromeCommands({ pins, navItems: [], apps: [] }, t);

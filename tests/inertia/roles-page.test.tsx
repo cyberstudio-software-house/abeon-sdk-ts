@@ -5,7 +5,7 @@ import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { AdminRolesPage as AdminRoles } from '../../src/inertia/pages/roles.js';
 
-const { toast } = vi.hoisted(() => ({ toast: vi.fn() }));
+const { toast, toastError } = vi.hoisted(() => ({ toast: vi.fn(), toastError: vi.fn() }));
 const create = vi.fn();
 const update = vi.fn();
 const remove = vi.fn();
@@ -45,11 +45,12 @@ vi.mock('../../src/inertia/chrome.js', () => ({
 vi.mock('@cyberstudio-software-house/ui', async (importOriginal) => ({
     ...(await importOriginal<typeof Ui>()),
     toast,
+    toastError,
 }));
 
 describe('Admin/Roles', () => {
     beforeEach(() => {
-        [create, update, remove, toast].forEach((m) => m.mockReset());
+        [create, update, remove, toast, toastError].forEach((m) => m.mockReset());
         create.mockResolvedValue(undefined);
         update.mockResolvedValue(undefined);
     });
@@ -57,7 +58,10 @@ describe('Admin/Roles', () => {
     it('lists roles with what they grant and offers deletion only for custom ones', () => {
         render(<AdminRoles />);
 
-        expect(screen.getByText('1 uprawnienie · CMS 1/3')).toHaveAttribute('title', 'CMS: podgląd stron');
+        expect(screen.getByText('1 uprawnienie · CMS 1/3')).toHaveAttribute(
+            'title',
+            'CMS: podgląd stron',
+        );
         expect(screen.getByText('1 uprawnienie · Platforma 1/1')).toBeInTheDocument();
         expect(screen.getAllByRole('button', { name: 'Więcej akcji' })).toHaveLength(1);
         expect(screen.getByText('systemowa')).toBeInTheDocument();
@@ -68,13 +72,17 @@ describe('Admin/Roles', () => {
         await userEvent.click(screen.getByRole('button', { name: 'Nowa rola' }));
         const form = screen.getByRole('form', { name: 'Nowa rola' });
 
-        expect(within(form).getByText((_, el) => el?.tagName === 'LEGEND' && el.textContent === 'CMS (0/3)')).toBeInTheDocument();
+        expect(
+            within(form).getByText(
+                (_, el) => el?.tagName === 'LEGEND' && el.textContent === 'CMS (0/3)',
+            ),
+        ).toBeInTheDocument();
         expect(within(form).getByRole('checkbox', { name: 'CMS: publikacja' })).toBeDisabled();
 
         await userEvent.type(within(form).getByLabelText('Nazwa'), 'Redaktor');
         await userEvent.type(within(form).getByLabelText('Identyfikator'), 'redaktor');
         await userEvent.click(within(form).getByRole('checkbox', { name: 'CMS: edycja stron' }));
-        await userEvent.click(within(form).getByRole('button', { name: 'Zapisz' }));
+        await userEvent.click(within(form).getByRole('button', { name: 'Utwórz rolę' }));
 
         await waitFor(() =>
             expect(create).toHaveBeenCalledWith({
@@ -95,7 +103,7 @@ describe('Admin/Roles', () => {
         expect(within(form).getByLabelText('Identyfikator')).toBeDisabled();
 
         await userEvent.click(within(form).getByRole('checkbox', { name: 'CMS: edycja stron' }));
-        await userEvent.click(within(form).getByRole('button', { name: 'Zapisz' }));
+        await userEvent.click(within(form).getByRole('button', { name: 'Zapisz rolę' }));
 
         await waitFor(() =>
             expect(update).toHaveBeenCalledWith('writer', {
@@ -103,9 +111,56 @@ describe('Admin/Roles', () => {
                 permissions: ['cms.pages.read', 'cms.pages.write'],
             }),
         );
-        expect(toast).toHaveBeenCalledWith({
-            title: 'Cannot remove the last administrator',
-            description: 'Nobody left.',
+        expect(toastError).toHaveBeenCalledWith(
+            'Cannot remove the last administrator',
+            'Nobody left.',
+        );
+    });
+
+    it('shows validation errors at the fields', async () => {
+        create.mockRejectedValue({
+            problem: { title: 'Błędne dane', errors: { name: ['Ten identyfikator jest zajęty.'] } },
         });
+        render(<AdminRoles />);
+        await userEvent.click(screen.getByRole('button', { name: 'Nowa rola' }));
+        const form = screen.getByRole('form', { name: 'Nowa rola' });
+        await userEvent.type(within(form).getByLabelText('Nazwa'), 'Redakcja');
+        await userEvent.type(within(form).getByLabelText('Identyfikator'), 'writer');
+        await userEvent.click(within(form).getByRole('button', { name: 'Utwórz rolę' }));
+
+        expect(await within(form).findByText('Ten identyfikator jest zajęty.')).toBeInTheDocument();
+        expect(within(form).getByLabelText('Identyfikator')).toHaveAttribute(
+            'aria-invalid',
+            'true',
+        );
+    });
+
+    it('selects every grantable permission of an application at once', async () => {
+        render(<AdminRoles />);
+        await userEvent.click(screen.getByRole('button', { name: 'Nowa rola' }));
+        const form = screen.getByRole('form', { name: 'Nowa rola' });
+        await userEvent.click(
+            within(form).getAllByRole('button', { name: 'Zaznacz wszystkie' })[0]!,
+        );
+
+        expect(within(form).getByRole('checkbox', { name: 'CMS: podgląd stron' })).toBeChecked();
+        expect(within(form).getByRole('checkbox', { name: 'CMS: edycja stron' })).toBeChecked();
+        expect(within(form).getByRole('checkbox', { name: 'CMS: publikacja' })).not.toBeChecked();
+        expect(
+            within(form).getByText('Nie masz tego uprawnienia, więc nie możesz go nadać'),
+        ).toBeInTheDocument();
+    });
+
+    it('asks before deleting a role', async () => {
+        remove.mockResolvedValue(undefined);
+        render(<AdminRoles />);
+        await userEvent.click(screen.getByRole('button', { name: 'Więcej akcji' }));
+        await userEvent.click(await screen.findByRole('menuitem', { name: 'Usuń' }));
+
+        expect(remove).not.toHaveBeenCalled();
+        await userEvent.click(await screen.findByRole('button', { name: 'Usuń rolę' }));
+
+        await waitFor(() => expect(remove).toHaveBeenCalledWith('writer'));
+        expect(toast).toHaveBeenCalledWith({ title: 'Usunięto rolę Redakcja' });
     });
 });

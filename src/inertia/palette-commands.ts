@@ -1,5 +1,5 @@
 import type { PaletteCommand } from '@cyberstudio-software-house/ui';
-import type { AppDescriptor } from '@abeon/sdk-ts';
+import type { AppDescriptor, ThemePreference } from '@abeon/sdk-ts';
 import type { ResolvedPin } from '@abeon/sdk-ts/client';
 import {
     buildAppCommands,
@@ -14,11 +14,79 @@ export interface ChromeCommandSources {
     pins: readonly ResolvedPin[];
     navItems: NavCommandItem[];
     apps: readonly AppDescriptor[];
+    organisations?: readonly { id: number; name: string; current?: boolean | null }[];
 }
 
 export interface ChromeCommandTargets {
     visit: (href: string) => void;
     assign: (url: string) => void;
+    setTheme?: (theme: ThemePreference) => void;
+    switchOrganisation?: (id: number, name: string) => void;
+}
+
+const THEMES: [ThemePreference, string][] = [
+    ['light', 'Motyw jasny'],
+    ['dark', 'Motyw ciemny'],
+    ['system', 'Motyw systemowy'],
+];
+
+function buildSettingsCommands(
+    sources: ChromeCommandSources,
+    targets: ChromeCommandTargets,
+): Command[] {
+    const { setTheme, switchOrganisation } = targets;
+
+    const hasSettings = sources.navItems.some((item) => item.href === '/settings');
+
+    return [
+        ...(hasSettings
+            ? []
+            : [
+                  {
+                      id: 'chrome.settings',
+                      title: 'Ustawienia',
+                      group: 'Ustawienia',
+                      icon: 'settings',
+                      keywords: ['preferencje', 'konto'],
+                      run: ({ close }) => {
+                          close();
+                          targets.visit('/settings');
+                      },
+                  } satisfies Command,
+              ]),
+        ...(setTheme
+            ? THEMES.map(
+                  ([theme, title]): Command => ({
+                      id: `chrome.theme.${theme}`,
+                      title,
+                      group: 'Ustawienia',
+                      icon: 'palette',
+                      keywords: ['przełącz motyw', 'tryb', 'ciemny', 'jasny'],
+                      run: ({ close }) => {
+                          close();
+                          setTheme(theme);
+                      },
+                  }),
+              )
+            : []),
+        ...(switchOrganisation
+            ? (sources.organisations ?? [])
+                  .filter((organisation) => !organisation.current)
+                  .map(
+                      (organisation): Command => ({
+                          id: `chrome.organisation.${organisation.id}`,
+                          title: `Zmień organizację na ${organisation.name}`,
+                          group: 'Organizacje',
+                          icon: 'building-2',
+                          keywords: ['organizacja', 'zmień organizację'],
+                          run: ({ close }) => {
+                              close();
+                              switchOrganisation(organisation.id, organisation.name);
+                          },
+                      }),
+                  )
+            : []),
+    ];
 }
 
 export function buildChromeCommands(
@@ -34,6 +102,7 @@ export function buildChromeCommands(
         ...buildPinnedCommands(sources.pins, follow),
         ...buildNavCommands(sources.navItems, targets.visit),
         ...buildAppCommands(sources.apps, targets.assign),
+        ...buildSettingsCommands(sources, targets),
     ];
 }
 

@@ -9,6 +9,7 @@ import {
     DropdownMenuSeparator,
     DropdownMenuTrigger,
     toast,
+    toastError,
 } from '@cyberstudio-software-house/ui';
 import { useTenant } from '@abeon/sdk-ts/react';
 import { basePath } from './base-path.js';
@@ -26,9 +27,36 @@ function initials(name: string): string {
         .toUpperCase();
 }
 
+export function useOrganisationSwitch(): (orgId: number, name: string) => Promise<void> {
+    const { tenants, currentTenant, switchTenant } = useTenant();
+
+    return async (orgId: number, name: string) => {
+        if (!currentTenant || orgId === currentTenant.id) {
+            return;
+        }
+
+        const target = tenants.find((tenant) => tenant.id === orgId);
+
+        if (target?.host !== undefined && target.host !== window.location.hostname) {
+            window.location.assign(
+                `${window.location.protocol}//${target.host}${window.location.port ? ':' + window.location.port : ''}${basePath() || '/'}`,
+            );
+
+            return;
+        }
+        try {
+            await switchTenant(orgId);
+            toast({ title: 'Zmieniono organizację', description: name });
+        } catch {
+            toastError('Nie zmieniono organizacji', `Nie masz już dostępu do: ${name}.`);
+        }
+    };
+}
+
 export function TenantSwitcher({ compact = false }: TenantSwitcherProps) {
-    const { tenants, currentTenant, canSwitch, switching, switchTenant } = useTenant();
+    const { tenants, currentTenant, canSwitch, switching } = useTenant();
     const [open, setOpen] = useState(false);
+    const switchOrganisation = useOrganisationSwitch();
 
     if (!currentTenant) {
         return null;
@@ -57,32 +85,6 @@ export function TenantSwitcher({ compact = false }: TenantSwitcherProps) {
         );
     }
 
-    const handleSwitch = async (orgId: number, name: string) => {
-        if (orgId === currentTenant.id) {
-            return;
-        }
-        setOpen(false);
-
-        const target = tenants.find((tenant) => tenant.id === orgId);
-
-        if (target?.host !== undefined && target.host !== window.location.hostname) {
-            window.location.assign(
-                `${window.location.protocol}//${target.host}${window.location.port ? ':' + window.location.port : ''}${basePath() || '/'}`,
-            );
-
-            return;
-        }
-        try {
-            await switchTenant(orgId);
-            toast({ title: 'Zmieniono organizację', description: name });
-        } catch {
-            toast({
-                title: 'Nie udało się zmienić organizacji',
-                description: `Nie masz już dostępu do: ${name}.`,
-            });
-        }
-    };
-
     return (
         <DropdownMenu open={open} onOpenChange={setOpen}>
             <DropdownMenuTrigger asChild>
@@ -107,7 +109,8 @@ export function TenantSwitcher({ compact = false }: TenantSwitcherProps) {
                         key={tenant.id}
                         onSelect={(event) => {
                             event.preventDefault();
-                            void handleSwitch(tenant.id, tenant.name);
+                            setOpen(false);
+                            void switchOrganisation(tenant.id, tenant.name);
                         }}
                         className="gap-2"
                         data-testid={`tenant-option-${tenant.slug}`}
@@ -119,7 +122,7 @@ export function TenantSwitcher({ compact = false }: TenantSwitcherProps) {
                         </Avatar>
                         <span className="truncate">{tenant.name}</span>
                         {tenant.current && (
-                            <span className="ml-auto text-xs text-muted-foreground">current</span>
+                            <span className="ml-auto text-xs text-muted-foreground">bieżąca</span>
                         )}
                     </DropdownMenuItem>
                 ))}

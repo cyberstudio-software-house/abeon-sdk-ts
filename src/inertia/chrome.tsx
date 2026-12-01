@@ -9,12 +9,13 @@ import {
     useNotifications,
     usePreferences,
     useRegisterCommands,
+    useTenant,
     type NavCommandItem,
 } from '@abeon/sdk-ts/react';
-import type { Preferences, User } from '@abeon/sdk-ts';
+import type { Preferences, ThemePreference, User } from '@abeon/sdk-ts';
 import { isActiveHref, navAllowed, type AppNavGroup, type NavPermissions } from './nav.js';
 import { ThemeToggle } from './theme-toggle.js';
-import { TenantSwitcher } from './tenant-switcher.js';
+import { TenantSwitcher, useOrganisationSwitch } from './tenant-switcher.js';
 import { Sidebar } from './sidebar.js';
 import { echoFor, type ReverbProps } from './echo.js';
 import { stripBase, withBase } from './base-path.js';
@@ -85,6 +86,12 @@ export function Chrome({ children }: { children: ReactNode }) {
         [configuredGroups, navPermissions, hasPermission],
     );
     const navigate = useCallback((href: string) => router.visit(withBase(href)), []);
+    const { tenants, canSwitch } = useTenant();
+    const switchOrganisation = useOrganisationSwitch();
+    const setTheme = useCallback(
+        (theme: ThemePreference) => void update({ chrome: { theme } }),
+        [update],
+    );
     const assign = useCallback((url: string) => window.location.assign(url), []);
     const forbiddenHrefs = useMemo(
         () =>
@@ -109,10 +116,20 @@ export function Chrome({ children }: { children: ReactNode }) {
     const paletteCommands = useMemo(
         () =>
             buildChromeCommands(
-                { pins: sidebarPins, navItems: navCommandItems, apps },
-                { visit: navigate, assign },
+                {
+                    pins: sidebarPins,
+                    navItems: navCommandItems,
+                    apps,
+                    organisations: canSwitch ? tenants : [],
+                },
+                {
+                    visit: navigate,
+                    assign,
+                    setTheme,
+                    switchOrganisation: (id, name) => void switchOrganisation(id, name),
+                },
             ),
-        [sidebarPins, navCommandItems, apps, navigate, assign],
+        [sidebarPins, navCommandItems, apps, navigate, assign, canSwitch, tenants, setTheme],
     );
     useRegisterCommands(paletteCommands);
 
