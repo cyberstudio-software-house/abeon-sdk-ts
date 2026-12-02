@@ -235,8 +235,8 @@ export function Chrome({ children }: { children: ReactNode }) {
                     unreadCount={unreadCount}
                     user={topbarUser}
                     sidebarCollapsed={collapsed}
-                    profileUrl="/profile"
-                    settingsUrl="/settings"
+                    profileUrl={withBase('/profile')}
+                    settingsUrl={withBase('/settings')}
                     onNotificationRead={markAsRead}
                     onNotificationReadAll={markAllAsRead}
                     onSignOut={handleSignOut}

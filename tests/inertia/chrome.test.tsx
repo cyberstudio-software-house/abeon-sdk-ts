@@ -2,6 +2,8 @@ import type * as Inertia from '@inertiajs/react';
 import type React from 'react';
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
+import userEvent from '@testing-library/user-event';
+import { setBasePath } from '../../src/inertia/base-path.js';
 import { Chrome, ChromeProvider } from '../../src/inertia/chrome.js';
 import { navItem } from '../../src/inertia/nav.js';
 import type { PinnedItem } from '../../src/types/preferences.js';
@@ -53,6 +55,31 @@ vi.mock('@abeon/sdk-ts/react', () => ({
 }));
 
 describe('Chrome', () => {
+    it('links the profile and preferences under the application base path', async () => {
+        setBasePath('/cms');
+        try {
+            render(
+                <ChromeProvider navGroups={[]}>
+                    <Chrome>
+                        <p>Treść</p>
+                    </Chrome>
+                </ChromeProvider>,
+            );
+            await userEvent.click(screen.getByRole('button', { name: 'AN' }));
+
+            expect(await screen.findByRole('menuitem', { name: 'Profil' })).toHaveAttribute(
+                'href',
+                '/cms/profile',
+            );
+            expect(screen.getByRole('menuitem', { name: 'Moje preferencje' })).toHaveAttribute(
+                'href',
+                '/cms/settings',
+            );
+        } finally {
+            setBasePath('');
+        }
+    });
+
     it('shows the configured navigation the user may open, and the app’s own sidebar extra', () => {
         render(
             <ChromeProvider
@@ -87,8 +114,24 @@ describe('Chrome', () => {
 
     it('hides a pinned shortcut to a screen the role may no longer open', () => {
         pinned = [
-            { id: 'cms.pages', app: 'cms', label: 'Moje strony', href: '/pages', iconName: 'FileText', sectionId: 'default', order: 0 },
-            { id: 'cms.menus', app: 'cms', label: 'Moje menu', href: '/menus/3/pl/edit', iconName: 'Kanban', sectionId: 'default', order: 1 },
+            {
+                id: 'cms.pages',
+                app: 'cms',
+                label: 'Moje strony',
+                href: '/pages',
+                iconName: 'FileText',
+                sectionId: 'default',
+                order: 0,
+            },
+            {
+                id: 'cms.menus',
+                app: 'cms',
+                label: 'Moje menu',
+                href: '/menus/3/pl/edit',
+                iconName: 'Kanban',
+                sectionId: 'default',
+                order: 1,
+            },
         ];
 
         render(
