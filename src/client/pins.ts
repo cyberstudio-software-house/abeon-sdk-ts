@@ -38,27 +38,36 @@ export function resolvePins(
     currentApp: string | null,
     apps: readonly AppDescriptor[],
 ): ResolvedPin[] {
+    const targetOf = targetResolver(currentApp, apps);
+
+    return [...pinned]
+        .sort((a, b) => a.order - b.order)
+        .flatMap((pin): ResolvedPin[] => {
+            const target = targetOf(pin.app, pin.href);
+            return target ? [{ ...pin, target }] : [];
+        });
+}
+
+export function targetResolver(
+    currentApp: string | null,
+    apps: readonly AppDescriptor[],
+): (app: string | undefined, href: string) => PinTarget | null {
     const reachable = new Map(
         apps
             .filter((app) => app.enabled !== false && !!app.path)
             .map((app) => [app.name, app.path as string]),
     );
 
-    return [...pinned]
-        .sort((a, b) => a.order - b.order)
-        .flatMap((pin): ResolvedPin[] => {
-            if (!pin.app) {
-                return [];
-            }
-            if (pin.app === currentApp) {
-                return [{ ...pin, target: { kind: 'visit', href: pin.href } }];
-            }
-            const appPath = reachable.get(pin.app);
-            if (appPath === undefined) {
-                return [];
-            }
-            return [{ ...pin, target: { kind: 'assign', href: crossAppHref(appPath, pin.href) } }];
-        });
+    return (app, href) => {
+        if (!app) {
+            return null;
+        }
+        if (app === currentApp) {
+            return { kind: 'visit', href };
+        }
+        const appPath = reachable.get(app);
+        return appPath === undefined ? null : { kind: 'assign', href: crossAppHref(appPath, href) };
+    };
 }
 
 /** The section every pin belongs to unless the user chose another. It needs no stored entry. */

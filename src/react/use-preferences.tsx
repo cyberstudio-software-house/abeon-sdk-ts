@@ -24,6 +24,7 @@ export interface UsePreferencesOptions {
 export interface UsePreferencesReturn {
     preferences: Preferences;
     loading: boolean;
+    loaded: boolean;
     saving: boolean;
     error: AbeonError | null;
     /**
@@ -106,6 +107,7 @@ function usePreferencesState(
         setPreferencesState(next);
     }, []);
     const [loading, setLoading] = useState<boolean>(false);
+    const [loaded, setLoaded] = useState<boolean>(seeded !== null);
     const [saving, setSaving] = useState<boolean>(false);
     const [error, setError] = useState<AbeonError | null>(null);
 
@@ -123,6 +125,7 @@ function usePreferencesState(
             const fresh = isPreferences(response?.data) ? response.data : PREFERENCES_DEFAULTS;
             setPreferences(fresh);
             lastFetched.current = fresh;
+            setLoaded(true);
         } catch (err) {
             setError(toAbeonError(err, 'Preferences fetch failed'));
         } finally {
@@ -167,7 +170,7 @@ function usePreferencesState(
         // see docs/notes/preferences-hook.md.
     }, [active, autoLoad, refresh, user, tenantEpoch]);
 
-    return { preferences, loading, saving, error, update, refresh };
+    return { preferences, loading, loaded, saving, error, update, refresh };
 }
 
 function isPreferences(value: unknown): value is Preferences {

@@ -76,6 +76,8 @@ export interface RecentEntry {
     title: string;
     /** UNIX timestamp seconds. */
     ts: number;
+    app?: string;
+    href?: string;
 }
 
 export type ThemePreference = 'light' | 'dark' | 'system';

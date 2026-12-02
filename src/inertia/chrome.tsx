@@ -5,6 +5,8 @@ import {
     useApi,
     useApps,
     useAuth,
+    useCommandRegistry,
+    useCommandShortcuts,
     useCurrentApp,
     useNotifications,
     usePreferences,
@@ -13,6 +15,7 @@ import {
     type NavCommandItem,
 } from '@abeon/sdk-ts/react';
 import type { Preferences, ThemePreference, User } from '@abeon/sdk-ts';
+import { resolveRecents } from '@abeon/sdk-ts/client';
 import { isActiveHref, navAllowed, type AppNavGroup, type NavPermissions } from './nav.js';
 import { ThemeToggle } from './theme-toggle.js';
 import { TenantSwitcher, useOrganisationSwitch } from './tenant-switcher.js';
@@ -81,7 +84,12 @@ export function Chrome({ children }: { children: ReactNode }) {
             configuredGroups.flatMap((group) =>
                 group.items
                     .filter((item) => allowed(item.id))
-                    .map((item) => ({ id: item.id, label: item.label, href: item.href })),
+                    .map((item) => ({
+                        id: item.id,
+                        label: item.label,
+                        href: item.href,
+                        shortcut: item.shortcut,
+                    })),
             ),
         [configuredGroups, navPermissions, hasPermission],
     );
@@ -113,10 +121,15 @@ export function Chrome({ children }: { children: ReactNode }) {
                 ),
         [pins.pinned, apps, currentAppId, currentPath, forbiddenHrefs],
     );
+    const recents = useMemo(
+        () => resolveRecents(preferences.chrome?.recents ?? [], currentAppId, apps),
+        [preferences.chrome?.recents, currentAppId, apps],
+    );
     const paletteCommands = useMemo(
         () =>
             buildChromeCommands(
                 {
+                    recents,
                     pins: sidebarPins,
                     navItems: navCommandItems,
                     apps,
@@ -129,9 +142,20 @@ export function Chrome({ children }: { children: ReactNode }) {
                     switchOrganisation: (id, name) => void switchOrganisation(id, name),
                 },
             ),
-        [sidebarPins, navCommandItems, apps, navigate, assign, canSwitch, tenants, setTheme],
+        [
+            recents,
+            sidebarPins,
+            navCommandItems,
+            apps,
+            navigate,
+            assign,
+            canSwitch,
+            tenants,
+            setTheme,
+        ],
     );
     useRegisterCommands(paletteCommands);
+    useCommandShortcuts(useCommandRegistry().commands);
 
     const platformUrl = shared?.platformUrl;
     const appManifests = useMemo(() => toAppManifests(apps, platformUrl), [apps, platformUrl]);

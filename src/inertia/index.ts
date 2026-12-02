@@ -40,11 +40,12 @@ export {
     useUserAccent,
     useOrganisationAccent,
 } from './use-accent.js';
+export { useRecordRecent } from './use-record-recent.js';
 export { DocumentTitle } from './document-title.js';
 export { Link } from './link.js';
 export { PageHeader } from './page-header.js';
 export { ThemeEffect } from './theme-effect.js';
-export { ThemeToggle } from './theme-toggle.js';
+export { ThemeToggle, THEME_LABELS } from './theme-toggle.js';
 export { TenantSwitcher, useOrganisationSwitch } from './tenant-switcher.js';
 export { FocalPointPicker } from './focal-point-picker.js';
 export { Chrome, ChromeProvider, type ChromeConfig, type AbeonPageProps } from './chrome.js';

@@ -1,13 +1,19 @@
 import { getIconByName, type NavGroup, type NavItem } from '@cyberstudio-software-house/ui';
 
-export type AppNavItem = NavItem & { iconName: string };
+export type AppNavItem = NavItem & { iconName: string; shortcut?: string };
 
-export type AppNavGroup = NavGroup & { items: AppNavItem[] };
+export type AppNavGroup = Omit<NavGroup, 'items'> & { items: AppNavItem[] };
 
 export type NavPermissions = Record<string, string | string[]>;
 
-export function navItem(id: string, label: string, href: string, iconName: string): AppNavItem {
-    return { id, label, href, iconName, icon: getIconByName(iconName) };
+export function navItem(
+    id: string,
+    label: string,
+    href: string,
+    iconName: string,
+    shortcut?: string,
+): AppNavItem {
+    return { id, label, href, iconName, icon: getIconByName(iconName), ...(shortcut ? { shortcut } : {}) };
 }
 
 export function isActiveHref(currentPath: string, href: string): boolean {

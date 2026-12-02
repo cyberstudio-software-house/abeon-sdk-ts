@@ -31,7 +31,7 @@ export interface Command {
     icon?: string | null;
     /** Extra match terms. */
     keywords?: readonly string[];
-    /** Optional display-only keyboard hint, e.g. `"g c"`. */
+    /** Keyboard shortcut, e.g. `"g c"` or `"n"`; shown in the palette and run by `useCommandShortcuts()`. */
     shortcut?: string | null;
     /** Optional ranking hint; higher = closer to top. */
     score?: number | null;

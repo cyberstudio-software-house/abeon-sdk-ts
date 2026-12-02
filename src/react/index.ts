@@ -14,6 +14,7 @@ export {
     type NavCommandItem,
     type BuildNavCommandsOptions,
 } from './nav-commands.js';
+export { useCommandShortcuts, isEditableTarget } from './command-shortcuts.js';
 export {
     buildPinnedCommands,
     buildAppCommands,

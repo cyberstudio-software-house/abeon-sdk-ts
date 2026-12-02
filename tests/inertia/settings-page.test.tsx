@@ -28,8 +28,8 @@ describe('Settings', () => {
 
     it('saves the picked theme profile as the user’s own', () => {
         render(<Settings />);
-        fireEvent.click(screen.getByRole('radio', { name: 'Las + mięta' }));
-        expect(update).toHaveBeenCalledWith({ chrome: { accent: 'emerald' } });
+        fireEvent.click(screen.getByRole('radio', { name: 'Grafit + turkus' }));
+        expect(update).toHaveBeenCalledWith({ chrome: { accent: 'graphite' } });
     });
 
     it('clears the user’s profile to follow the organisation', () => {
@@ -37,5 +37,31 @@ describe('Settings', () => {
         expect(screen.getByRole('radiogroup', { name: 'Profil motywu' })).toBeInTheDocument();
         fireEvent.click(screen.getByRole('radio', { name: 'Jak organizacja' }));
         expect(update).toHaveBeenCalledWith({ chrome: { accent: null } });
+    });
+});
+
+describe('Settings theme', () => {
+    beforeEach(() => {
+        update.mockReset().mockResolvedValue(undefined);
+    });
+
+    it('marks the stored theme in the segment and saves another one', () => {
+        chrome = { theme: 'dark' };
+        render(<Settings />);
+
+        expect(screen.getByRole('radiogroup', { name: 'Motyw' })).toBeInTheDocument();
+        expect(screen.getByRole('radio', { name: 'Ciemny' })).toHaveAttribute('aria-checked', 'true');
+        fireEvent.click(screen.getByRole('radio', { name: 'Systemowy' }));
+        expect(update).toHaveBeenCalledWith({ chrome: { theme: 'system' } });
+    });
+
+    it('treats a missing theme as system', () => {
+        chrome = {};
+        render(<Settings />);
+
+        expect(screen.getByRole('radio', { name: 'Systemowy' })).toHaveAttribute(
+            'aria-checked',
+            'true',
+        );
     });
 });

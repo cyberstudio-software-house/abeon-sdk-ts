@@ -10,6 +10,8 @@ const LABEL: Record<ThemePreference, { icon: LucideIcon; text: string }> = {
     system: { icon: Monitor, text: 'Systemowy' },
 };
 
+export const THEME_LABELS = ORDER.map((theme) => [theme, LABEL[theme]] as const);
+
 interface ThemeToggleProps {
     compact?: boolean;
 }

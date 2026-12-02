@@ -47,6 +47,8 @@ vi.mock('@abeon/sdk-ts/react', () => ({
     }),
     useCurrentApp: () => 'cms',
     useRegisterCommands: vi.fn(),
+    useCommandRegistry: () => ({ commands: [], version: 0 }),
+    useCommandShortcuts: vi.fn(),
     useTenant: () => ({ tenants: [], currentTenant: null }),
     usePinnedItems: () => ({ pinned, sections: [], busy: false, savePins: vi.fn() }),
     buildPinnedCommands: () => [],

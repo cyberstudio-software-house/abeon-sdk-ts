@@ -159,3 +159,45 @@ describe('toPaletteCommand', () => {
         expect(close).toHaveBeenCalledOnce();
     });
 });
+
+describe('buildChromeCommands recents', () => {
+    it('lists recents first under „Ostatnie” and follows their target', () => {
+        const t = targets();
+        const commands = buildChromeCommands(
+            {
+                pins: [],
+                navItems: [{ id: 'pages', label: 'Strony', href: '/pages', shortcut: 'g p' }],
+                apps: [],
+                recents: [
+                    {
+                        id: 'cms.page.1',
+                        title: 'O nas',
+                        ts: 1,
+                        app: 'cms',
+                        href: '/pages/1',
+                        target: { kind: 'visit', href: '/pages/1' },
+                    },
+                    {
+                        id: 'crm.contact.2',
+                        title: 'Acme',
+                        ts: 1,
+                        app: 'crm',
+                        href: '/contacts/2',
+                        target: { kind: 'assign', href: '/crm/contacts/2' },
+                    },
+                ],
+            },
+            t,
+        );
+
+        expect(commands.slice(0, 2).map((c) => [c.group, c.title])).toEqual([
+            ['Ostatnie', 'O nas'],
+            ['Ostatnie', 'Acme'],
+        ]);
+        expect(commands.find((c) => c.id === 'nav.pages')?.shortcut).toBe('g p');
+        commands[0]?.run?.({ close: vi.fn() });
+        commands[1]?.run?.({ close: vi.fn() });
+        expect(t.visit).toHaveBeenCalledWith('/pages/1');
+        expect(t.assign).toHaveBeenCalledWith('/crm/contacts/2');
+    });
+});

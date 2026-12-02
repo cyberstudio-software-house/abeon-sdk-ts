@@ -27,14 +27,14 @@ describe('Admin/Organisation', () => {
             'true',
         );
 
-        fireEvent.click(screen.getByRole('radio', { name: 'Las + mięta' }));
+        fireEvent.click(screen.getByRole('radio', { name: 'Grafit + turkus' }));
         fireEvent.click(screen.getByRole('button', { name: 'Zapisz' }));
 
         await waitFor(() =>
             expect(patch).toHaveBeenCalledWith('/api/v1/auth/admin/organisation', {
                 name: 'Veno-Med',
                 logo_url: null,
-                accent: 'emerald',
+                accent: 'graphite',
             }),
         );
         expect(refresh).toHaveBeenCalled();

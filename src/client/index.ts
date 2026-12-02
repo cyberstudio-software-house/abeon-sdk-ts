@@ -19,4 +19,10 @@ export {
     type ResolvedPin,
     type SidebarPin,
 } from './pins.js';
+export {
+    RECENTS_LIMIT,
+    addRecent,
+    resolveRecents,
+    type ResolvedRecent,
+} from './recents.js';
 export type { ApiClient, RequestOptions } from '../_internal/api-client-base.js';

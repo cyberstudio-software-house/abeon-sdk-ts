@@ -1,7 +1,16 @@
-import { AccentPicker, Button, Heading, Switch, toast } from '@cyberstudio-software-house/ui';
+import {
+    AccentPicker,
+    Button,
+    Heading,
+    Switch,
+    ToggleGroup,
+    ToggleGroupItem,
+    toast,
+} from '@cyberstudio-software-house/ui';
+import type { ThemePreference } from '@abeon/sdk-ts';
 import { useApps, usePreferences } from '@abeon/sdk-ts/react';
 import { Chrome } from '../chrome.js';
-import { ThemeToggle } from '../theme-toggle.js';
+import { THEME_LABELS } from '../theme-toggle.js';
 import { appLabel, usePinActions } from '../use-pin-actions.js';
 import { PageHeader } from '../page-header.js';
 import { useUserAccent } from '../use-accent.js';
@@ -13,6 +22,7 @@ export function SettingsPage() {
     const { apps } = useApps();
 
     const sidebarCollapsed = preferences.chrome?.sidebarCollapsed ?? false;
+    const theme: ThemePreference = preferences.chrome?.theme ?? 'system';
 
     const toggleSidebarDefault = (next: boolean) => {
         void update({ chrome: { sidebarCollapsed: next } });
@@ -50,7 +60,24 @@ export function SettingsPage() {
                                 Jasny, ciemny albo zgodny z systemem.
                             </p>
                         </div>
-                        <ThemeToggle />
+                        <ToggleGroup
+                            type="single"
+                            variant="outline"
+                            size="sm"
+                            aria-label="Motyw"
+                            disabled={saving}
+                            value={theme}
+                            onValueChange={(next) =>
+                                next && void update({ chrome: { theme: next as ThemePreference } })
+                            }
+                        >
+                            {THEME_LABELS.map(([value, { icon: Icon, text }]) => (
+                                <ToggleGroupItem key={value} value={value} className="gap-1.5">
+                                    <Icon className="h-4 w-4" aria-hidden />
+                                    {text}
+                                </ToggleGroupItem>
+                            ))}
+                        </ToggleGroup>
                     </div>
                     <div className="space-y-2">
                         <div>

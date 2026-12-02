@@ -15,6 +15,7 @@ export interface NavCommandItem {
     href: string;
     /** Icon name (Lucide) or URL. */
     icon?: string | null;
+    shortcut?: string | null;
 }
 
 export interface BuildNavCommandsOptions {
@@ -40,6 +41,7 @@ export function buildNavCommands(
         group,
         icon: item.icon ?? null,
         keywords: [item.href],
+        shortcut: item.shortcut ?? null,
         run: (ctx) => {
             ctx.close();
             navigate(item.href);

@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect } from 'react';
-import { applyAccent, isAccent, type AccentName } from '@cyberstudio-software-house/ui';
+import { applyAccent, normalizeAccent, type AccentName } from '@cyberstudio-software-house/ui';
 import { usePreferences, useTenant } from '@abeon/sdk-ts/react';
 
 export const organisationAccentKey = (orgId: number) => `abeon:accent:${orgId}`;
@@ -8,13 +8,11 @@ export const accentHeadScript = (orgId: number) =>
     `try { var accent = localStorage.getItem('${organisationAccentKey(orgId)}'); if (accent) document.documentElement.dataset.accent = accent; } catch (e) {}`;
 
 export function useUserAccent(): AccentName | null {
-    const accent = usePreferences().preferences.chrome?.accent;
-    return isAccent(accent) ? accent : null;
+    return normalizeAccent(usePreferences().preferences.chrome?.accent);
 }
 
 export function useOrganisationAccent(): AccentName | null {
-    const accent = useTenant().currentTenant?.accent;
-    return isAccent(accent) ? accent : null;
+    return normalizeAccent(useTenant().currentTenant?.accent);
 }
 
 export function useAccent(): void {

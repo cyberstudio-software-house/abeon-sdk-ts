@@ -215,22 +215,18 @@ function AppCard({
                     >
                         {Icon ? <Icon className="h-5 w-5" /> : null}
                     </div>
-                    <div className="min-w-0 flex-1">
-                        <h3 className="text-sm font-semibold truncate">{label}</h3>
-                        {app.category && (
-                            <p className="mt-0.5 truncate text-xs text-muted-foreground">
-                                {app.category}
-                            </p>
-                        )}
-                    </div>
+                    <h3 className="min-w-0 flex-1 truncate text-sm font-semibold">{label}</h3>
                     <Badge variant={enabled ? 'success' : 'secondary'}>
                         {enabled ? 'Włączona' : 'Dostępna'}
                     </Badge>
                 </div>
+                {app.category && (
+                    <p className="-mt-2 text-xs text-muted-foreground">{app.category}</p>
+                )}
 
                 <div className="mt-auto border-t pt-3">
                     <Button
-                        variant="outline"
+                        variant="ghost"
                         className="w-full"
                         disabled={busy}
                         onClick={() => onToggle(app.name, label, !enabled)}

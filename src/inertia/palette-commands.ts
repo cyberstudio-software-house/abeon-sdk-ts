@@ -1,6 +1,6 @@
 import type { PaletteCommand } from '@cyberstudio-software-house/ui';
 import type { AppDescriptor, ThemePreference } from '@abeon/sdk-ts';
-import type { ResolvedPin } from '@abeon/sdk-ts/client';
+import type { PinTarget, ResolvedPin, ResolvedRecent } from '@abeon/sdk-ts/client';
 import {
     buildAppCommands,
     buildNavCommands,
@@ -15,6 +15,7 @@ export interface ChromeCommandSources {
     navItems: NavCommandItem[];
     apps: readonly AppDescriptor[];
     organisations?: readonly { id: number; name: string; current?: boolean | null }[];
+    recents?: readonly ResolvedRecent[];
 }
 
 export interface ChromeCommandTargets {
@@ -93,13 +94,25 @@ export function buildChromeCommands(
     sources: ChromeCommandSources,
     targets: ChromeCommandTargets,
 ): Command[] {
-    const follow = (_href: string, pin: ResolvedPin): void =>
-        pin.target.kind === 'visit'
-            ? targets.visit(pin.target.href)
-            : targets.assign(pin.target.href);
+    const follow = (target: PinTarget): void =>
+        target.kind === 'visit' ? targets.visit(target.href) : targets.assign(target.href);
+
+    const recents = (sources.recents ?? []).map(
+        (recent): Command => ({
+            id: `recent.${recent.id}`,
+            title: recent.title,
+            group: 'Ostatnie',
+            icon: 'clock',
+            run: ({ close }) => {
+                close();
+                follow(recent.target);
+            },
+        }),
+    );
 
     return [
-        ...buildPinnedCommands(sources.pins, follow),
+        ...recents,
+        ...buildPinnedCommands(sources.pins, (_href, pin) => follow(pin.target)),
         ...buildNavCommands(sources.navItems, targets.visit),
         ...buildAppCommands(sources.apps, targets.assign),
         ...buildSettingsCommands(sources, targets),

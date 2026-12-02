@@ -81,7 +81,7 @@
     }
   },
   "devDependencies": {
-    "@cyberstudio-software-house/ui": "github:cyberstudio-software-house/abeon-ui#semver:^1.14.0",
+    "@cyberstudio-software-house/ui": "github:cyberstudio-software-house/abeon-ui#semver:^1.15.0",
     "@inertiajs/react": "^2.0.0",
     "@testing-library/jest-dom": "^6.9.1",
     "@testing-library/react": "^16.1.0",
