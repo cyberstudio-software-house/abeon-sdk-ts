@@ -3,6 +3,13 @@
 All notable changes to `@abeon/sdk-ts` are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/); this package is pre-1.0.
 
+## [0.15.1] — 2026-12-02
+
+### Fixed
+
+- "Profil" and "Moje preferencje" in the user menu keep the application's base path (`/cms/profile`), so they no
+  longer lead to a 404 at the platform root when the panel runs under a prefix.
+
 ## [0.15.0] — 2026-12-01
 
 ### Added
