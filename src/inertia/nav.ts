@@ -2,7 +2,17 @@ import { getIconByName, type NavGroup, type NavItem } from '@cyberstudio-softwar
 
 export type AppNavItem = NavItem & { iconName: string; shortcut?: string };
 
-export type AppNavGroup = Omit<NavGroup, 'items'> & { items: AppNavItem[] };
+export type AppNavGroup = Omit<NavGroup, 'items'> & { items: AppNavItem[]; collapsed?: boolean };
+
+export function isGroupFolded(
+    group: { id: string; collapsed?: boolean },
+    closedGroups: string[],
+    openedGroups: string[],
+): boolean {
+    return (
+        closedGroups.includes(group.id) || (!!group.collapsed && !openedGroups.includes(group.id))
+    );
+}
 
 export type NavPermissions = Record<string, string | string[]>;
 

@@ -68,4 +68,39 @@ describe('Sidebar groups', () => {
         fireEvent.click(screen.getByRole('button', { name: /Połączenia/ }));
         expect(toggle).toHaveBeenCalledWith('connections');
     });
+
+    const defaultFolded = groups.map((group) => ({ ...group, collapsed: group.id !== 'main' }));
+
+    it('folds a group marked collapsed when the user has no stored choice', () => {
+        render(<Sidebar {...props} navGroups={defaultFolded as never} onGroupToggle={noop} />);
+
+        expect(screen.queryByText('Klucze API')).not.toBeInTheDocument();
+        expect(screen.getByRole('button', { name: /Połączenia/ })).toHaveAttribute(
+            'aria-expanded',
+            'false',
+        );
+    });
+
+    it('lets the user choice win over the default fold', () => {
+        render(
+            <Sidebar
+                {...props}
+                navGroups={defaultFolded as never}
+                openedGroups={['connections']}
+                onGroupToggle={noop}
+            />,
+        );
+
+        expect(screen.getByText('Klucze API')).toBeInTheDocument();
+    });
+
+    it('opens a default folded group holding the current page', () => {
+        render(<Sidebar {...props} navGroups={defaultFolded as never} onGroupToggle={noop} />);
+
+        expect(screen.getByText('Zużycie AI')).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: /^AI/ })).toHaveAttribute(
+            'aria-expanded',
+            'true',
+        );
+    });
 });

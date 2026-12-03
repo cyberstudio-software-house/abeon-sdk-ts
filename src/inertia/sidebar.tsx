@@ -20,15 +20,17 @@ import {
 } from '@cyberstudio-software-house/ui';
 import type { SidebarPin } from '@abeon/sdk-ts/client';
 import { NAV_ITEM_LABELS, PINNED_SECTIONS_LABELS } from './labels.js';
+import { isGroupFolded } from './nav.js';
 
 export interface SidebarProps {
-    navGroups: NavGroup[];
+    navGroups: (NavGroup & { collapsed?: boolean })[];
     pinned: SidebarPin[];
     sections: PinnedSection[];
     collapsed: boolean;
     onCollapsedChange: (collapsed: boolean) => void;
     /** Labelled groups the user folded; a group holding the current page stays open. */
     closedGroups?: string[];
+    openedGroups?: string[];
     onGroupToggle?: (groupId: string) => void;
     mobileOpen: boolean;
     onMobileOpenChange: (open: boolean) => void;
@@ -121,6 +123,7 @@ function Nav({
     sections,
     collapsed,
     closedGroups = [],
+    openedGroups = [],
     onGroupToggle,
     isPinned,
     onPin,
@@ -141,7 +144,7 @@ function Nav({
                 const foldable = Boolean(group.label && onGroupToggle && !collapsed);
                 const open =
                     !foldable ||
-                    !closedGroups.includes(group.id) ||
+                    !isGroupFolded(group, closedGroups, openedGroups) ||
                     group.items.some((item) => item.isActive);
 
                 return (

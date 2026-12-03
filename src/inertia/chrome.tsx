@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react';
 import { router, usePage } from '@inertiajs/react';
-import { AppShell, Topbar, type NavGroup } from '@cyberstudio-software-house/ui';
+import { AppShell, Topbar } from '@cyberstudio-software-house/ui';
 import {
     useApi,
     useApps,
@@ -16,7 +16,13 @@ import {
 } from '@abeon/sdk-ts/react';
 import type { Preferences, ThemePreference, User } from '@abeon/sdk-ts';
 import { resolveRecents } from '@abeon/sdk-ts/client';
-import { isActiveHref, navAllowed, type AppNavGroup, type NavPermissions } from './nav.js';
+import {
+    isActiveHref,
+    isGroupFolded,
+    navAllowed,
+    type AppNavGroup,
+    type NavPermissions,
+} from './nav.js';
 import { ThemeToggle } from './theme-toggle.js';
 import { TenantSwitcher, useOrganisationSwitch } from './tenant-switcher.js';
 import { Sidebar } from './sidebar.js';
@@ -168,14 +174,21 @@ export function Chrome({ children }: { children: ReactNode }) {
     const setCollapsed = (next: boolean) => {
         void update({ chrome: { sidebarCollapsed: next } });
     };
-    const closedGroups =
-        (preferences['sidebarGroups'] as Record<string, string[]> | undefined)?.[currentAppId] ??
-        [];
+    const groupsFor = (key: string) =>
+        (preferences[key] as Record<string, string[]> | undefined)?.[currentAppId] ?? [];
+    const closedGroups = groupsFor('sidebarGroups');
+    const openedGroups = groupsFor('sidebarOpenGroups');
     const toggleGroup = (groupId: string) => {
-        const next = closedGroups.includes(groupId)
-            ? closedGroups.filter((id) => id !== groupId)
-            : [...closedGroups, groupId];
-        void update({ sidebarGroups: { [currentAppId]: next } });
+        const group = configuredGroups.find((g) => g.id === groupId);
+        const folded = !!group && isGroupFolded(group, closedGroups, openedGroups);
+        const closed = closedGroups.filter((id) => id !== groupId);
+        const opened = openedGroups.filter((id) => id !== groupId);
+        void update({
+            sidebarGroups: { [currentAppId]: folded ? closed : [...closed, groupId] },
+            sidebarOpenGroups: {
+                [currentAppId]: folded && group?.collapsed ? [...opened, groupId] : opened,
+            },
+        });
     };
     const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -201,7 +214,7 @@ export function Chrome({ children }: { children: ReactNode }) {
         initials,
     };
 
-    const navGroups: NavGroup[] = configuredGroups
+    const navGroups = configuredGroups
         .map((g) => ({
             ...g,
             items: g.items
@@ -222,6 +235,7 @@ export function Chrome({ children }: { children: ReactNode }) {
                     collapsed={collapsed}
                     onCollapsedChange={setCollapsed}
                     closedGroups={closedGroups}
+                    openedGroups={openedGroups}
                     onGroupToggle={currentAppId ? toggleGroup : undefined}
                     mobileOpen={mobileOpen}
                     onMobileOpenChange={setMobileOpen}

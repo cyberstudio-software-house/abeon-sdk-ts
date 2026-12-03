@@ -9,6 +9,8 @@ import { navItem } from '../../src/inertia/nav.js';
 import type { PinnedItem } from '../../src/types/preferences.js';
 
 let pinned: PinnedItem[] = [];
+let preferences: Record<string, unknown> = { version: 1, chrome: {} };
+const update = vi.fn();
 
 const user = {
     id: '1',
@@ -35,8 +37,8 @@ vi.mock('@abeon/sdk-ts/react', () => ({
     useApps: () => ({ apps: [], error: null, refresh: vi.fn() }),
     useApi: () => ({ post: vi.fn(async () => undefined) }),
     usePreferences: () => ({
-        preferences: { version: 1, chrome: {} },
-        update: vi.fn(),
+        preferences,
+        update,
         saving: false,
     }),
     useNotifications: () => ({
@@ -159,5 +161,56 @@ describe('Chrome', () => {
         expect(screen.queryByText('Moje menu')).not.toBeInTheDocument();
         expect(screen.queryByText('Menu')).not.toBeInTheDocument();
         pinned = [];
+    });
+
+    it('remembers opening a group that is folded by default', async () => {
+        render(
+            <ChromeProvider
+                navGroups={[
+                    {
+                        id: 'more',
+                        label: 'Więcej',
+                        collapsed: true,
+                        items: [navItem('menus', 'Menu', '/menus', 'Kanban')],
+                    },
+                ]}
+                navPermissions={{}}
+            >
+                <Chrome>
+                    <p>Treść</p>
+                </Chrome>
+            </ChromeProvider>,
+        );
+
+        expect(screen.queryByText('Menu')).not.toBeInTheDocument();
+        await userEvent.click(screen.getAllByRole('button', { name: /Więcej/ })[0]!);
+
+        expect(update).toHaveBeenCalledWith({
+            sidebarGroups: { cms: [] },
+            sidebarOpenGroups: { cms: ['more'] },
+        });
+    });
+
+    it('keeps a default folded group open once the user opened it', () => {
+        preferences = { version: 1, chrome: {}, sidebarOpenGroups: { cms: ['more'] } };
+        render(
+            <ChromeProvider
+                navGroups={[
+                    {
+                        id: 'more',
+                        label: 'Więcej',
+                        collapsed: true,
+                        items: [navItem('menus', 'Menu', '/menus', 'Kanban')],
+                    },
+                ]}
+            >
+                <Chrome>
+                    <p>Treść</p>
+                </Chrome>
+            </ChromeProvider>,
+        );
+
+        expect(screen.getAllByText('Menu').length).toBeGreaterThan(0);
+        preferences = { version: 1, chrome: {} };
     });
 });
