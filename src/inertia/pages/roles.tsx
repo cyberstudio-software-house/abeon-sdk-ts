@@ -188,7 +188,7 @@ export function AdminRolesPage() {
                             );
                             return (
                                 <fieldset key={service} className="relative space-y-2">
-                                    <legend className="text-sm font-medium">
+                                    <legend className="text-body font-medium">
                                         {SERVICE_LABELS[service] ?? service}{' '}
                                         <span className="font-normal text-muted-foreground">
                                             (
@@ -218,7 +218,7 @@ export function AdminRolesPage() {
                                             return (
                                                 <label
                                                     key={p.name}
-                                                    className="flex items-start gap-2 text-sm"
+                                                    className="flex items-start gap-2 text-body"
                                                     title={p.name}
                                                 >
                                                     <input
@@ -234,7 +234,7 @@ export function AdminRolesPage() {
                                                     <span>
                                                         {p.label}
                                                         {!held && (
-                                                            <span className="block text-xs text-muted-foreground">
+                                                            <span className="block text-caption text-muted-foreground">
                                                                 Nie masz tego uprawnienia, więc nie
                                                                 możesz go nadać
                                                             </span>
@@ -248,7 +248,7 @@ export function AdminRolesPage() {
                             );
                         })}
                         {errors.permissions && (
-                            <p role="alert" className="text-xs text-danger">
+                            <p role="alert" className="text-caption text-danger">
                                 {errors.permissions}
                             </p>
                         )}
@@ -280,10 +280,10 @@ export function AdminRolesPage() {
                                     onClick={() => edit(role)}
                                 >
                                     <span className="flex items-center gap-2">
-                                        <span className="text-sm font-medium hover:underline">
+                                        <span className="text-body font-medium hover:underline">
                                             {role.label ?? role.name}
                                         </span>
-                                        <span className="font-mono text-xs text-muted-foreground">
+                                        <span className="font-mono text-caption text-muted-foreground">
                                             {role.name}
                                         </span>
                                         {role.system && (
@@ -296,7 +296,7 @@ export function AdminRolesPage() {
                                         )}
                                     </span>
                                     <span
-                                        className="block text-xs text-muted-foreground"
+                                        className="block text-caption text-muted-foreground"
                                         title={role.permissions.map(labelOf).join('\n')}
                                     >
                                         {summary(role)}

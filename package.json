@@ -59,7 +59,7 @@
   "peerDependencies": {
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
-    "@cyberstudio-software-house/ui": "^1.13.1",
+    "@cyberstudio-software-house/ui": "^2.0.0",
     "@inertiajs/react": "^2.0.0",
     "lucide-react": "^0.462.0"
   },
@@ -81,7 +81,7 @@
     }
   },
   "devDependencies": {
-    "@cyberstudio-software-house/ui": "github:cyberstudio-software-house/abeon-ui#semver:^1.16.0",
+    "@cyberstudio-software-house/ui": "github:cyberstudio-software-house/abeon-ui#semver:^2.0.0",
     "@inertiajs/react": "^2.0.0",
     "@testing-library/jest-dom": "^6.9.1",
     "@testing-library/react": "^16.1.0",

@@ -128,7 +128,7 @@ export function StorePage() {
                                         variant={category === 'all' ? 'secondary' : 'ghost'}
                                         aria-pressed={category === 'all'}
                                         size="sm"
-                                        className="text-xs"
+                                        className="text-label"
                                         onClick={() => setCategory('all')}
                                     >
                                         Wszystkie kategorie
@@ -139,7 +139,7 @@ export function StorePage() {
                                             variant={category === cat ? 'secondary' : 'ghost'}
                                             aria-pressed={category === cat}
                                             size="sm"
-                                            className="text-xs"
+                                            className="text-label"
                                             onClick={() => setCategory(cat)}
                                         >
                                             {cat}
@@ -152,7 +152,7 @@ export function StorePage() {
                         {filtered.length === 0 ? (
                             <div className="py-16 text-center text-muted-foreground">
                                 <p className="text-lg font-medium">Brak wyników</p>
-                                <p className="text-sm">Spróbuj zmienić filtry lub wyszukiwanie.</p>
+                                <p className="text-body">Spróbuj zmienić filtry lub wyszukiwanie.</p>
                             </div>
                         ) : (
                             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
@@ -215,13 +215,13 @@ function AppCard({
                     >
                         {Icon ? <Icon className="h-5 w-5" /> : null}
                     </div>
-                    <h3 className="min-w-0 flex-1 truncate text-sm font-semibold">{label}</h3>
+                    <h3 className="min-w-0 flex-1 truncate text-body font-semibold">{label}</h3>
                     <Badge variant={enabled ? 'success' : 'secondary'}>
                         {enabled ? 'Włączona' : 'Dostępna'}
                     </Badge>
                 </div>
                 {app.category && (
-                    <p className="-mt-2 text-xs text-muted-foreground">{app.category}</p>
+                    <p className="-mt-2 text-caption text-muted-foreground">{app.category}</p>
                 )}
 
                 <div className="mt-auto border-t pt-3">

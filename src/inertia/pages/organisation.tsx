@@ -117,13 +117,13 @@ export function AdminOrganisationPage() {
                             </Field>
                         </div>
                         <div className="space-y-2">
-                            <p className="text-sm font-medium">Profil motywu</p>
-                            <p className="text-xs text-muted-foreground">
+                            <p className="text-body font-medium">Profil motywu</p>
+                            <p className="text-caption text-muted-foreground">
                                 Dla wszystkich w organizacji; każdy może go zmienić dla siebie w
                                 Ustawieniach.
                             </p>
                             {errors.accent && (
-                                <p role="alert" className="text-xs text-danger">
+                                <p role="alert" className="text-caption text-danger">
                                     {errors.accent}
                                 </p>
                             )}

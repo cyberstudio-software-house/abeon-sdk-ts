@@ -78,7 +78,7 @@ export function WrongOrganisationPage({ organisationId }: WrongOrganisationProps
         <div className="min-h-screen flex items-center justify-center p-8 bg-background text-foreground">
             <DocumentTitle title={'Inna organizacja'} />
             <div className="max-w-md text-center space-y-4" aria-live="polite">
-                <p className="text-sm font-mono text-muted-foreground tracking-widest">403</p>
+                <p className="text-body font-mono text-muted-foreground tracking-widest">403</p>
                 {state.kind === 'loading' && (
                     <>
                         <Heading level={1}>Ta aplikacja należy do innej organizacji</Heading>

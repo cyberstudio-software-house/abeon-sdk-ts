@@ -53,7 +53,7 @@ type NavProps = Omit<
 
 const linkClass = (isActive: boolean, collapsed: boolean) =>
     cn(
-        'relative flex h-9 items-center gap-3 rounded-lg px-3 text-sm font-medium transition-colors [@media(pointer:coarse)]:h-11',
+        'relative flex h-9 items-center gap-3 rounded-lg px-3 text-body font-medium transition-colors [@media(pointer:coarse)]:h-11',
         'hover:bg-sidebar-accent hover:text-sidebar-accent-foreground',
         isActive
             ? 'bg-sidebar-accent font-semibold text-sidebar-accent-foreground before:absolute before:inset-y-2 before:left-0 before:w-[3px] before:rounded-full before:bg-sidebar-primary'
@@ -150,7 +150,7 @@ function Nav({
                 return (
                     <div key={group.id} className="mb-2">
                         {group.label && !collapsed && !foldable && (
-                            <div className="px-3 py-2 text-xs font-medium text-sidebar-muted">
+                            <div className="px-3 py-2 text-label font-medium text-sidebar-muted">
                                 {group.label}
                             </div>
                         )}
@@ -159,10 +159,10 @@ function Nav({
                                 type="button"
                                 aria-expanded={open}
                                 onClick={() => onGroupToggle?.(group.id)}
-                                className="flex w-full items-center justify-between rounded-md px-3 py-2 text-xs font-medium text-sidebar-muted hover:text-sidebar-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring"
+                                className="flex w-full items-center justify-between rounded-md px-3 py-2 text-label font-medium text-sidebar-muted hover:text-sidebar-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring"
                             >
                                 {group.label}
-                                <span aria-hidden className="text-sm">
+                                <span aria-hidden className="text-body">
                                     {open ? '−' : `+ ${group.items.length}`}
                                 </span>
                             </button>

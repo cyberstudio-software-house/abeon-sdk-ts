@@ -56,7 +56,7 @@ export function SettingsPage() {
                     <div className="flex items-center justify-between">
                         <div>
                             <p className="font-medium">Motyw</p>
-                            <p className="text-sm text-muted-foreground">
+                            <p className="text-body text-muted-foreground">
                                 Jasny, ciemny albo zgodny z systemem.
                             </p>
                         </div>
@@ -82,7 +82,7 @@ export function SettingsPage() {
                     <div className="space-y-2">
                         <div>
                             <p className="font-medium">Profil motywu</p>
-                            <p className="text-sm text-muted-foreground">
+                            <p className="text-body text-muted-foreground">
                                 Twój wybór zastępuje kolor ustawiony dla organizacji.
                             </p>
                         </div>
@@ -103,7 +103,7 @@ export function SettingsPage() {
                     <div className="flex items-center justify-between">
                         <div>
                             <p className="font-medium">Zaczynaj zwinięte</p>
-                            <p className="text-sm text-muted-foreground">
+                            <p className="text-body text-muted-foreground">
                                 Menu otwiera się jako pasek z ikonami.
                             </p>
                         </div>
@@ -121,18 +121,18 @@ export function SettingsPage() {
                         Przypięte
                     </Heading>
                     {pins.pinned.length === 0 ? (
-                        <p className="text-sm text-muted-foreground">
+                        <p className="text-body text-muted-foreground">
                             Nic jeszcze nie przypięto. Najedź na pozycję menu i wybierz ⋯ → Przypnij
                             do menu.
                         </p>
                     ) : (
                         grouped.map(({ section, items }) => (
                             <div key={section.id} className="space-y-2">
-                                <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                                <p className="text-label font-medium uppercase tracking-wider text-muted-foreground">
                                     {section.label}
                                 </p>
                                 {items.length === 0 ? (
-                                    <p className="text-sm text-muted-foreground">Pusta sekcja.</p>
+                                    <p className="text-body text-muted-foreground">Pusta sekcja.</p>
                                 ) : (
                                     <ul className="divide-y rounded-md border">
                                         {items.map((p) => (
@@ -142,7 +142,7 @@ export function SettingsPage() {
                                             >
                                                 <div>
                                                     <p className="font-medium">{p.label}</p>
-                                                    <p className="text-xs text-muted-foreground">
+                                                    <p className="text-caption text-muted-foreground">
                                                         {p.app
                                                             ? appLabel(p.app, apps)
                                                             : 'nieznana aplikacja'}{' '}

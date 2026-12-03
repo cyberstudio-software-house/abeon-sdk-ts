@@ -14,7 +14,7 @@ export function ErrorPage({ code, title, description }: ErrorPageProps) {
         <div className="min-h-screen flex items-center justify-center p-8 bg-background text-foreground">
             <DocumentTitle title={title} />
             <div className="max-w-md text-center space-y-4">
-                <p className="text-sm font-mono text-muted-foreground tracking-widest">{code}</p>
+                <p className="text-body font-mono text-muted-foreground tracking-widest">{code}</p>
                 <Heading level={1}>{title}</Heading>
                 <p className="text-muted-foreground">{description}</p>
                 <div className="pt-2">

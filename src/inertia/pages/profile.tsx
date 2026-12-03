@@ -28,7 +28,7 @@ export function ProfilePage() {
 
                 <Card>
                     <CardHeader className="p-4 pb-2">
-                        <CardTitle className="text-base font-semibold">Tożsamość</CardTitle>
+                        <CardTitle className="text-lead font-semibold">Tożsamość</CardTitle>
                     </CardHeader>
                     <CardContent className="p-4 pt-0">
                         <DataList>
@@ -45,11 +45,11 @@ export function ProfilePage() {
 
                 <Card>
                     <CardHeader className="p-4 pb-2">
-                        <CardTitle className="text-base font-semibold">Dostęp</CardTitle>
+                        <CardTitle className="text-lead font-semibold">Dostęp</CardTitle>
                     </CardHeader>
                     <CardContent className="space-y-3 p-4 pt-0">
                         <div className="space-y-2">
-                            <p className="text-sm font-medium">Role</p>
+                            <p className="text-body font-medium">Role</p>
                             <div className="flex flex-wrap gap-1.5">
                                 {roles.length > 0 ? (
                                     roles.map((role) => (
@@ -58,12 +58,12 @@ export function ProfilePage() {
                                         </Badge>
                                     ))
                                 ) : (
-                                    <span className="text-sm text-muted-foreground">—</span>
+                                    <span className="text-body text-muted-foreground">—</span>
                                 )}
                             </div>
                         </div>
                         <div className="space-y-2">
-                            <p className="text-sm font-medium">Uprawnienia</p>
+                            <p className="text-body font-medium">Uprawnienia</p>
                             <div className="flex flex-wrap gap-1.5">
                                 {permissions.length > 0 ? (
                                     permissions.map((perm) => (
@@ -72,7 +72,7 @@ export function ProfilePage() {
                                         </Badge>
                                     ))
                                 ) : (
-                                    <span className="text-sm text-muted-foreground">—</span>
+                                    <span className="text-body text-muted-foreground">—</span>
                                 )}
                             </div>
                         </div>

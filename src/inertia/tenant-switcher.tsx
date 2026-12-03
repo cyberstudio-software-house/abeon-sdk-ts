@@ -79,7 +79,7 @@ export function TenantSwitcher({ compact = false }: TenantSwitcherProps) {
             >
                 {badge}
                 {!compact && (
-                    <span className="truncate text-sm font-medium">{currentTenant.name}</span>
+                    <span className="truncate text-body font-medium">{currentTenant.name}</span>
                 )}
             </div>
         );
@@ -97,7 +97,7 @@ export function TenantSwitcher({ compact = false }: TenantSwitcherProps) {
                 >
                     {badge}
                     {!compact && (
-                        <span className="truncate text-sm font-medium">{currentTenant.name}</span>
+                        <span className="truncate text-body font-medium">{currentTenant.name}</span>
                     )}
                 </button>
             </DropdownMenuTrigger>
@@ -122,7 +122,7 @@ export function TenantSwitcher({ compact = false }: TenantSwitcherProps) {
                         </Avatar>
                         <span className="truncate">{tenant.name}</span>
                         {tenant.current && (
-                            <span className="ml-auto text-xs text-muted-foreground">bieżąca</span>
+                            <span className="ml-auto text-caption text-muted-foreground">bieżąca</span>
                         )}
                     </DropdownMenuItem>
                 ))}
