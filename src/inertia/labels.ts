@@ -46,6 +46,7 @@ export const PINNED_SECTIONS_LABELS: Required<SidebarPinnedSectionsLabels> = {
     addSection: 'Dodaj sekcję',
     newSectionPlaceholder: 'Nazwa sekcji',
     emptySectionHint: 'Przypnij pozycję z menu ⋯ albo przeciągnij tu pinezkę',
+    emptyHint: 'Przypnij stronę z menu ⋯',
     dragInstructions:
         'Aby podnieść pinezkę, naciśnij spację lub Enter. Strzałkami przesuwasz ją, także do innej sekcji. Spacja lub Enter upuszcza, Escape anuluje.',
 };

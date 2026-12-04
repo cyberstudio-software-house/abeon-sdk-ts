@@ -2,7 +2,11 @@ import { getIconByName, type NavGroup, type NavItem } from '@cyberstudio-softwar
 
 export type AppNavItem = NavItem & { iconName: string; shortcut?: string };
 
-export type AppNavGroup = Omit<NavGroup, 'items'> & { items: AppNavItem[]; collapsed?: boolean };
+export type AppNavGroup = Omit<NavGroup, 'items'> & {
+    items: AppNavItem[];
+    collapsed?: boolean;
+    iconName?: string;
+};
 
 export function isGroupFolded(
     group: { id: string; collapsed?: boolean },
