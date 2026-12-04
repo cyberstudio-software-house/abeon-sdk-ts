@@ -3,6 +3,26 @@
 All notable changes to `@abeon/sdk-ts` are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/); this package is pre-1.0.
 
+## [0.19.0] — 2026-12-04
+
+### Changed
+
+- Sidebar order is now: ungrouped items (Pulpit), pins, then the labelled groups. Pins no longer sit below
+  every group.
+- The collapsed sidebar follows the fold state from the expanded one. An open group shows its item icons, a folded
+  group with `iconName` shows one icon that opens its items in a menu (keyboard: Enter, arrows, Escape returns
+  focus). A folded group without `iconName` keeps showing its item icons. Thin separators replace the headers.
+- Group headers use a chevron instead of "−" and "+ n".
+- Requires `@cyberstudio-software-house/ui` ^2.1.0 (one hint line when nothing is pinned).
+
+### Added
+
+- `AppNavGroup.iconName`: the group's icon in the collapsed sidebar.
+
+### Fixed
+
+- Icon-only links in the collapsed sidebar have an accessible name, not only a tooltip.
+
 ## [0.15.1] — 2026-12-02
 
 ### Fixed
