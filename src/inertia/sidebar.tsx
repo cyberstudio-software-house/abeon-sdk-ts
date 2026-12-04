@@ -389,7 +389,11 @@ export function Sidebar({
 
             <div className="md:hidden">
                 <Sheet open={mobileOpen} onOpenChange={onMobileOpenChange}>
-                    <SheetContent side="left" className="w-[280px] p-0 bg-sidebar">
+                    <SheetContent
+                        side="left"
+                        closeLabel="Zamknij menu"
+                        className="w-[280px] p-0 bg-sidebar"
+                    >
                         <div className="flex h-topbar items-center border-b border-sidebar-border pl-4 pr-12 shrink-0">
                             {typeof logo === 'function' ? logo(false) : logo}
                         </div>
