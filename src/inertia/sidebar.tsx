@@ -45,7 +45,8 @@ export interface SidebarProps {
     onGroupToggle?: (groupId: string) => void;
     mobileOpen: boolean;
     onMobileOpenChange: (open: boolean) => void;
-    logo?: ReactNode;
+    /** A function gets whether this copy is drawn narrow: the phone sheet is always wide. */
+    logo?: ReactNode | ((collapsed: boolean) => ReactNode);
     isPinned: (id: string) => boolean;
     onPin: (payload: PinItemPayload) => void;
     onUnpin: (id: string) => void;
@@ -370,7 +371,7 @@ export function Sidebar({
                         collapsed ? 'justify-center px-0' : 'px-4',
                     )}
                 >
-                    {logo}
+                    {typeof logo === 'function' ? logo(collapsed) : logo}
                 </div>
 
                 <Nav {...navProps} collapsed={collapsed} />
@@ -389,8 +390,8 @@ export function Sidebar({
             <div className="md:hidden">
                 <Sheet open={mobileOpen} onOpenChange={onMobileOpenChange}>
                     <SheetContent side="left" className="w-[280px] p-0 bg-sidebar">
-                        <div className="flex h-topbar items-center border-b border-sidebar-border px-4 shrink-0">
-                            {logo}
+                        <div className="flex h-topbar items-center border-b border-sidebar-border pl-4 pr-12 shrink-0">
+                            {typeof logo === 'function' ? logo(false) : logo}
                         </div>
                         <Nav {...navProps} collapsed={false} />
                     </SheetContent>

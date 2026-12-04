@@ -247,15 +247,15 @@ export function Chrome({ children }: { children: ReactNode }) {
                     onAddSection={pins.addSection}
                     onRenameSection={pins.renameSection}
                     onRemoveSection={pins.removeSection}
-                    logo={
+                    logo={(narrow) => (
                         <div className="flex flex-col gap-2 w-full min-w-0 text-sidebar-accent-foreground">
                             <div className="flex items-center justify-between gap-2 w-full min-w-0">
-                                <TenantSwitcher compact={collapsed} />
+                                <TenantSwitcher compact={narrow} />
                                 <ThemeToggle compact />
                             </div>
-                            {sidebarExtra?.(collapsed)}
+                            {sidebarExtra?.(narrow)}
                         </div>
-                    }
+                    )}
                 />
             }
             topbar={

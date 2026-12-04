@@ -210,3 +210,14 @@ describe('groupMenuLabel', () => {
         expect(groupMenuLabel('Integracje', 22)).toBe('Integracje · 22 pozycje');
     });
 });
+
+describe('Sidebar on a phone', () => {
+    it('draws the logo wide in the sheet even when the desktop sidebar is collapsed', () => {
+        const logo = vi.fn((narrow: boolean) => <span>{narrow ? 'narrow' : 'wide'}</span>);
+        render(<Sidebar {...props} collapsed mobileOpen navGroups={groups as never} logo={logo} />);
+
+        expect(logo).toHaveBeenCalledWith(true);
+        expect(logo).toHaveBeenCalledWith(false);
+        expect(screen.getByText('wide')).toBeInTheDocument();
+    });
+});
