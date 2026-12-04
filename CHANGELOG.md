@@ -3,6 +3,14 @@
 All notable changes to `@abeon/sdk-ts` are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/); this package is pre-1.0.
 
+## [0.19.2] — 2026-12-04
+
+### Fixed
+
+- Phone menu: the organisation name shows in full even when the desktop sidebar is collapsed (`logo` may be a
+  function of the narrow state), and the close button no longer covers the theme toggle.
+- The phone menu close button is announced as "Zamknij menu" (needs `@cyberstudio-software-house/ui` ^2.1.2).
+
 ## [0.19.1] — 2026-12-04
 
 ### Changed
