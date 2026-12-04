@@ -3,6 +3,7 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { ReactNode } from 'react';
 import { Sidebar } from '../../src/inertia/sidebar.js';
+import { groupMenuLabel } from '../../src/inertia/labels.js';
 
 vi.mock('../../src/inertia/link.js', () => ({
     Link: ({ children, ...rest }: { href: string; children: ReactNode }) => (
@@ -158,7 +159,7 @@ describe('Sidebar order and rail', () => {
         expect(screen.queryByRole('link', { name: 'Klucze API' })).not.toBeInTheDocument();
         expect(screen.getByRole('link', { name: 'Zużycie AI' })).toBeInTheDocument();
 
-        const trigger = screen.getByRole('button', { name: 'Połączenia' });
+        const trigger = screen.getByRole('button', { name: 'Połączenia · 1 pozycja' });
         expect(trigger).toHaveAttribute('aria-haspopup', 'menu');
         await userEvent.click(trigger);
         expect(await screen.findByRole('menuitem', { name: 'Klucze API' })).toBeInTheDocument();
@@ -180,7 +181,9 @@ describe('Sidebar order and rail', () => {
         );
 
         expect(screen.queryByRole('link', { name: 'Zużycie AI' })).not.toBeInTheDocument();
-        expect(screen.getByRole('button', { name: 'AI' }).className).toContain('bg-sidebar-accent');
+        expect(screen.getByRole('button', { name: 'AI · 1 pozycja' }).className).toContain(
+            'bg-sidebar-accent',
+        );
     });
 
     it('falls back to item icons when a folded group has no icon', () => {
@@ -195,5 +198,15 @@ describe('Sidebar order and rail', () => {
         );
 
         expect(screen.getByRole('link', { name: 'Klucze API' })).toBeInTheDocument();
+    });
+});
+
+describe('groupMenuLabel', () => {
+    it('names the group with a Polish count of its items', () => {
+        expect(groupMenuLabel('Integracje', 1)).toBe('Integracje · 1 pozycja');
+        expect(groupMenuLabel('Integracje', 3)).toBe('Integracje · 3 pozycje');
+        expect(groupMenuLabel('Integracje', 5)).toBe('Integracje · 5 pozycji');
+        expect(groupMenuLabel('Integracje', 12)).toBe('Integracje · 12 pozycji');
+        expect(groupMenuLabel('Integracje', 22)).toBe('Integracje · 22 pozycje');
     });
 });

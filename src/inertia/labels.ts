@@ -80,3 +80,16 @@ export const DATA_TABLE_LABELS: Required<DataTableLabels> = {
     selectRowLabel: (id) => `Zaznacz wiersz ${id}`,
     filterPlaceholder: 'filtruj…',
 };
+
+export function groupMenuLabel(label: string, count: number): string {
+    const lastTwo = count % 100;
+    const lastOne = count % 10;
+    const noun =
+        count === 1
+            ? 'pozycja'
+            : lastOne >= 2 && lastOne <= 4 && (lastTwo < 12 || lastTwo > 14)
+              ? 'pozycje'
+              : 'pozycji';
+
+    return `${label} · ${count} ${noun}`;
+}

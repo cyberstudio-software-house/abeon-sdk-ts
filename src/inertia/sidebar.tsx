@@ -24,7 +24,7 @@ import {
     type PinnedSection,
 } from '@cyberstudio-software-house/ui';
 import type { SidebarPin } from '@abeon/sdk-ts/client';
-import { NAV_ITEM_LABELS, PINNED_SECTIONS_LABELS } from './labels.js';
+import { NAV_ITEM_LABELS, PINNED_SECTIONS_LABELS, groupMenuLabel } from './labels.js';
 import { isGroupFolded } from './nav.js';
 
 type SidebarGroup = Omit<NavGroup, 'items'> & {
@@ -132,26 +132,32 @@ function NavItemRow({
 function GroupMenu({ group }: { group: SidebarGroup }) {
     const Icon = group.iconName ? getIconByName(group.iconName) : undefined;
     const active = group.items.some((item) => item.isActive);
+    const name = groupMenuLabel(group.label ?? '', group.items.length);
 
     return (
         <DropdownMenu>
             <Tooltip>
                 <TooltipTrigger asChild>
                     <DropdownMenuTrigger
-                        aria-label={group.label}
+                        aria-label={name}
                         className={cn(
                             linkClass(active, true),
+                            !active && 'bg-sidebar-accent/40 ring-1 ring-inset ring-sidebar-border',
                             'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring',
                         )}
                     >
                         {Icon && <Icon className="h-[22px] w-[22px] shrink-0" />}
+                        <span
+                            aria-hidden
+                            className="pointer-events-none absolute bottom-1.5 right-1.5 h-0 w-0 border-b-[6px] border-l-[6px] border-solid border-b-sidebar-muted border-l-transparent"
+                        />
                     </DropdownMenuTrigger>
                 </TooltipTrigger>
-                <TooltipContent side="right" sideOffset={8} className="font-medium">
-                    {group.label}
+                <TooltipContent side="right" sideOffset={20} className="font-medium">
+                    {name}
                 </TooltipContent>
             </Tooltip>
-            <DropdownMenuContent side="right" align="start" sideOffset={8} className="min-w-48">
+            <DropdownMenuContent side="right" align="start" sideOffset={20} className="min-w-48">
                 <DropdownMenuLabel>{group.label}</DropdownMenuLabel>
                 {group.items.map((item) => {
                     const ItemIcon = item.icon;
