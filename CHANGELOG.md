@@ -3,6 +3,16 @@
 All notable changes to `@abeon/sdk-ts` are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/); this package is pre-1.0.
 
+## [0.19.1] — 2026-12-04
+
+### Changed
+
+- In the collapsed sidebar a folded group's icon sits on a tinted tile with a corner marker, so it reads as a
+  group that opens a list, not as a page. Its name and tooltip give the item count ("Integracje · 5 pozycji").
+- The group menu opens clear of the sidebar edge.
+- Requires `@cyberstudio-software-house/ui` ^2.1.1: pinned rows line up with the menu, "Dodaj sekcję" moved into
+  the first section header.
+
 ## [0.19.0] — 2026-12-04
 
 ### Changed

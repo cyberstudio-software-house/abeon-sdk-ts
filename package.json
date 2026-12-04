@@ -1,6 +1,6 @@
 {
   "name": "@abeon/sdk-ts",
-  "version": "0.19.0",
+  "version": "0.19.1",
   "description": "Shared TypeScript types, helpers, and React hooks for Abeon Unified frontends (Next.js, Laravel + Inertia).",
   "license": "UNLICENSED",
   "private": true,
@@ -57,11 +57,11 @@
     "pusher-js": "^8.4.0"
   },
   "peerDependencies": {
-    "react": "^19.0.0",
-    "react-dom": "^19.0.0",
-    "@cyberstudio-software-house/ui": "^2.1.0",
+    "@cyberstudio-software-house/ui": "^2.1.1",
     "@inertiajs/react": "^2.0.0",
-    "lucide-react": "^0.462.0"
+    "lucide-react": "^0.462.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
   },
   "peerDependenciesMeta": {
     "react": {
@@ -81,7 +81,7 @@
     }
   },
   "devDependencies": {
-    "@cyberstudio-software-house/ui": "github:cyberstudio-software-house/abeon-ui#semver:^2.1.0",
+    "@cyberstudio-software-house/ui": "github:cyberstudio-software-house/abeon-ui#semver:^2.1.1",
     "@inertiajs/react": "^2.0.0",
     "@testing-library/jest-dom": "^6.9.1",
     "@testing-library/react": "^16.1.0",
