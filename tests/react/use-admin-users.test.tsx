@@ -3,10 +3,21 @@ import { act, renderHook, waitFor } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { AbeonError, type OrganisationMember, type Tenant, type User } from '../../src/index.js';
-import { AbeonProvider, adminUsersQueryString, useAdminUsers, useTenant } from '../../src/react/index.js';
+import {
+    AbeonProvider,
+    adminUsersQueryString,
+    useAdminUsers,
+    useTenant,
+} from '../../src/react/index.js';
 import type { ApiClient } from '../../src/_internal/api-client-base.js';
 
-const ACME: Tenant = { id: 1, name: 'Acme Sp. z o.o.', slug: 'acme', logo_url: null, current: true };
+const ACME: Tenant = {
+    id: 1,
+    name: 'Acme Sp. z o.o.',
+    slug: 'acme',
+    logo_url: null,
+    current: true,
+};
 const BRAVO: Tenant = { id: 2, name: 'Bravo Media', slug: 'bravo', logo_url: null, current: false };
 
 const ADMIN: User = {
@@ -88,7 +99,9 @@ function fakeApi(options: FakeApiOptions = {}) {
         const id = path.split('/').at(-2);
         const list = byOrg[orgId] ?? [];
         byOrg[orgId] = list.map((m) =>
-            m.id === id ? { ...m, status: (body as { status: OrganisationMember['status'] }).status } : m,
+            m.id === id
+                ? { ...m, status: (body as { status: OrganisationMember['status'] }).status }
+                : m,
         );
         return { data: (byOrg[orgId] ?? []).find((m) => m.id === id) };
     });
@@ -106,7 +119,7 @@ function fakeApi(options: FakeApiOptions = {}) {
         delete: reject as never,
     };
 
-    return { client, get, patch, listCallCount: () => listCalls };
+    return { client, get, post, patch, listCallCount: () => listCalls };
 }
 
 function wrapper(client: ApiClient, user: User | null = ADMIN) {
@@ -150,6 +163,22 @@ describe('useAdminUsers', () => {
         });
     });
 
+    it('asks for a reset link by user id and does not reload the list', async () => {
+        const { client, post, listCallCount } = fakeApi();
+        const { result } = renderHook(() => useAdminUsers(), { wrapper: wrapper(client) });
+
+        await waitFor(() => expect(result.current.members).toHaveLength(2));
+        const before = listCallCount();
+
+        await act(async () => {
+            await result.current.sendPasswordReset('3');
+        });
+
+        expect(post).toHaveBeenCalledWith('/api/v1/auth/admin/users/3/password-reset', {});
+        expect(listCallCount()).toBe(before);
+        expect(result.current.error).toBeNull();
+    });
+
     it('re-reads the list after a status change rather than patching it locally', async () => {
         // The server decides what the row becomes — it also revokes sessions and may
         // refuse. Mutating local state instead would show a suspension that did not
@@ -174,10 +203,9 @@ describe('useAdminUsers', () => {
         // stale list would be an admin looking at one organisation while acting on
         // another.
         const { client } = fakeApi();
-        const { result } = renderHook(
-            () => ({ admin: useAdminUsers(), tenant: useTenant() }),
-            { wrapper: wrapper(client) },
-        );
+        const { result } = renderHook(() => ({ admin: useAdminUsers(), tenant: useTenant() }), {
+            wrapper: wrapper(client),
+        });
 
         await waitFor(() => expect(result.current.admin.members).toHaveLength(2));
 
@@ -272,7 +300,15 @@ describe('useAdminUsers', () => {
         });
 
         const { result } = renderHook(
-            () => useAdminUsers({ query: { filter: { status: 'active' }, sort: '-joined_at', page: 2, perPage: 1 } }),
+            () =>
+                useAdminUsers({
+                    query: {
+                        filter: { status: 'active' },
+                        sort: '-joined_at',
+                        page: 2,
+                        perPage: 1,
+                    },
+                }),
             { wrapper: wrapper(client) },
         );
 
@@ -291,4 +327,3 @@ describe('adminUsersQueryString', () => {
         expect(adminUsersQueryString({})).toBe('');
     });
 });
-

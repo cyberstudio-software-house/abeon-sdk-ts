@@ -58,6 +58,12 @@ export interface UseAdminUsersReturn {
     invite: (input: InviteInput) => Promise<InviteResult>;
     /** Replace a member's roles, by name, then refresh. Removing a grant ends their sessions. */
     setRoles: (userId: string, roles: string[]) => Promise<void>;
+    /**
+     * Mail an active member a password reset link. The link goes only to their own address;
+     * the caller never receives it. Rejects with the server's `AbeonError` (409 when the
+     * member has no password yet or is suspended) and leaves `error` and the list alone.
+     */
+    sendPasswordReset: (userId: string) => Promise<void>;
 }
 
 export interface InviteInput {
@@ -188,6 +194,13 @@ export function useAdminUsers(options: UseAdminUsersOptions = {}): UseAdminUsers
         [api, path, refresh],
     );
 
+    const sendPasswordReset = useCallback(
+        async (userId: string) => {
+            await api.post(`${path}/${encodeURIComponent(userId)}/password-reset`, {});
+        },
+        [api, path],
+    );
+
     useEffect(() => {
         if (autoLoad) {
             void refresh();
@@ -196,5 +209,15 @@ export function useAdminUsers(options: UseAdminUsersOptions = {}): UseAdminUsers
         // makes every row stale (ADR-0017).
     }, [autoLoad, refresh, tenantEpoch]);
 
-    return { members, pagination, loading, error, refresh, setStatus, invite, setRoles };
+    return {
+        members,
+        pagination,
+        loading,
+        error,
+        refresh,
+        setStatus,
+        invite,
+        setRoles,
+        sendPasswordReset,
+    };
 }
