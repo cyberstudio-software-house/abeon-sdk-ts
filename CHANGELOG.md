@@ -3,6 +3,15 @@
 All notable changes to `@abeon/sdk-ts` are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/); this package is pre-1.0.
 
+## [0.20.0] — 2026-12-07
+
+### Added
+
+- `useAdminUsers().sendPasswordReset(userId)`: mails an active member a password reset link through Auth
+  (`POST /api/v1/auth/admin/users/{id}/password-reset`). The link reaches only the member's own address; the
+  administrator never receives it. Rejects with the server's error (409 for a member without a password yet or
+  a suspended one) and leaves the list and `error` untouched.
+
 ## [0.19.2] — 2026-12-04
 
 ### Fixed
