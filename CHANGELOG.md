@@ -3,6 +3,13 @@
 All notable changes to `@abeon/sdk-ts` are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/); this package is pre-1.0.
 
+## [0.20.1] — 2026-12-07
+
+### Fixed
+
+- `schemas/dto/preferences.json` and `schemas/dto/tenant.json` list the six theme profiles abeon/sdk accepts
+  since 2026-12-02 (the mirror still had the retired accent names).
+
 ## [0.20.0] — 2026-12-07
 
 ### Added
