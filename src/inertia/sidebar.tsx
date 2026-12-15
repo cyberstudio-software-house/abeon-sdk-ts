@@ -367,7 +367,7 @@ export function Sidebar({
             >
                 <div
                     className={cn(
-                        'flex h-topbar items-center border-b border-sidebar-border shrink-0',
+                        'flex min-h-topbar items-center border-b border-sidebar-border py-2 shrink-0',
                         collapsed ? 'justify-center px-0' : 'px-4',
                     )}
                 >
@@ -394,7 +394,7 @@ export function Sidebar({
                         closeLabel="Zamknij menu"
                         className="w-[280px] p-0 bg-sidebar"
                     >
-                        <div className="flex h-topbar items-center border-b border-sidebar-border pl-4 pr-12 shrink-0">
+                        <div className="flex min-h-topbar items-center border-b border-sidebar-border py-2 pl-4 pr-12 shrink-0">
                             {typeof logo === 'function' ? logo(false) : logo}
                         </div>
                         <Nav {...navProps} collapsed={false} />
