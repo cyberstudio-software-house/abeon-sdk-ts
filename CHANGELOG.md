@@ -3,6 +3,18 @@
 All notable changes to `@abeon/sdk-ts` are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/); this package is pre-1.0.
 
+## [0.21.0] — 2026-12-17
+
+### Added
+
+- Preference `chrome.shortcuts` (default on) and a "Skróty klawiszowe" switch in the shared Settings page; single-key go-to shortcuts stop when it is off (WCAG 2.1.4).
+- Chrome opens the command palette from the topbar search and closes the phone menu after an Inertia visit; ThemeEffect keeps `<meta name="theme-color">` in step.
+
+### Changed
+
+- Requires `@cyberstudio-software-house/ui` ^2.2.0 (accessibility pass: named icon buttons, keyboard-sortable DataTable, Polish labels). `DATA_TABLE_LABELS` gains the new DataTable label keys.
+- Focus rings on sidebar links, collapse button and tenant switcher; Cmd/Ctrl+K and Ctrl/Cmd+B ignore keystrokes in fields.
+
 ## [0.20.1] — 2026-12-07
 
 ### Fixed

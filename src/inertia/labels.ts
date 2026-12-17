@@ -83,6 +83,14 @@ export const DATA_TABLE_LABELS: Required<DataTableLabels> = {
     selectAllLabel: 'Zaznacz wszystko',
     selectRowLabel: (id) => `Zaznacz wiersz ${id}`,
     filterPlaceholder: 'filtruj…',
+    densityLabel: 'Gęstość',
+    filterLabel: (header) => `Filtruj: ${header}`,
+    rowActionsLabel: (id) => `Więcej akcji: wiersz ${id}`,
+    pageLabel: (page) => `Strona ${page}`,
+    pageStatus: (page, totalPages) => `Strona ${page} z ${totalPages}`,
+    sortStatus: (header, direction) =>
+        `Sortowanie: ${header}, ${direction === 'asc' ? 'rosnąco' : 'malejąco'}`,
+    resultsStatus: (count) => `Wyniki: ${count}`,
 };
 
 export function groupMenuLabel(label: string, count: number): string {
