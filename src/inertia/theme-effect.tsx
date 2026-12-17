@@ -8,7 +8,12 @@ export function ThemeEffect(): null {
 
     useEffect(() => {
         const root = document.documentElement;
-        const apply = (mode: 'light' | 'dark') => root.classList.toggle('dark', mode === 'dark');
+        const apply = (mode: 'light' | 'dark') => {
+            root.classList.toggle('dark', mode === 'dark');
+            const meta = document.querySelector('meta[name="theme-color"]');
+            const background = getComputedStyle(root).getPropertyValue('--background').trim();
+            if (meta && background) meta.setAttribute('content', `hsl(${background})`);
+        };
 
         if (theme === 'light' || theme === 'dark') {
             apply(theme);

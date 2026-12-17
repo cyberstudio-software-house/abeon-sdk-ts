@@ -34,4 +34,20 @@ describe('ThemeEffect', () => {
         render(<ThemeEffect />);
         expect(document.documentElement.classList.contains('dark')).toBe(false);
     });
+
+    it('keeps the theme-color meta tag in step with the background', () => {
+        const meta = document.createElement('meta');
+        meta.name = 'theme-color';
+        meta.content = '#ffffff';
+        document.head.appendChild(meta);
+        document.documentElement.style.setProperty('--background', '242 22% 7%');
+        try {
+            withTheme('dark');
+            render(<ThemeEffect />);
+            expect(meta.getAttribute('content')).toBe('hsl(242 22% 7%)');
+        } finally {
+            meta.remove();
+            document.documentElement.style.removeProperty('--background');
+        }
+    });
 });
