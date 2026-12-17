@@ -49,6 +49,10 @@ export const PINNED_SECTIONS_LABELS: Required<SidebarPinnedSectionsLabels> = {
     emptyHint: 'Przypnij stronę z menu ⋯',
     dragInstructions:
         'Aby podnieść pinezkę, naciśnij spację lub Enter. Strzałkami przesuwasz ją, także do innej sekcji. Spacja lub Enter upuszcza, Escape anuluje.',
+    moveMenu: 'Przenieś',
+    moveUp: 'Przenieś wyżej',
+    moveDown: 'Przenieś niżej',
+    moveToSection: 'Przenieś do sekcji',
 };
 
 export const PIN_TOASTS = {

@@ -1,4 +1,12 @@
-import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react';
+import {
+    createContext,
+    useCallback,
+    useContext,
+    useEffect,
+    useMemo,
+    useState,
+    type ReactNode,
+} from 'react';
 import { router, usePage } from '@inertiajs/react';
 import { AppShell, Topbar } from '@cyberstudio-software-house/ui';
 import {
@@ -32,6 +40,12 @@ import { usePinActions } from './use-pin-actions.js';
 import { useAccent } from './use-accent.js';
 import { toAppCategories, toAppManifests, toNotificationItems } from './chrome-mappers.js';
 import { buildChromeCommands } from './palette-commands.js';
+
+const COMMAND_PALETTE_OPEN_EVENT = 'abeon:command-palette-open';
+
+function openCommandPalette(): void {
+    window.dispatchEvent(new Event(COMMAND_PALETTE_OPEN_EVENT));
+}
 
 export interface AbeonPageProps {
     appId: string | null;
@@ -161,7 +175,7 @@ export function Chrome({ children }: { children: ReactNode }) {
         ],
     );
     useRegisterCommands(paletteCommands);
-    useCommandShortcuts(useCommandRegistry().commands);
+    useCommandShortcuts(useCommandRegistry().commands, preferences.chrome?.shortcuts !== false);
 
     const platformUrl = shared?.platformUrl;
     const appManifests = useMemo(() => toAppManifests(apps, platformUrl), [apps, platformUrl]);
@@ -191,6 +205,7 @@ export function Chrome({ children }: { children: ReactNode }) {
         });
     };
     const [mobileOpen, setMobileOpen] = useState(false);
+    useEffect(() => router.on('navigate', () => setMobileOpen(false)), []);
 
     const handleSignOut = async (): Promise<void> => {
         await api.post('/api/v1/auth/logout').catch(() => undefined);
@@ -279,6 +294,7 @@ export function Chrome({ children }: { children: ReactNode }) {
                     onNotificationReadAll={markAllAsRead}
                     onSignOut={handleSignOut}
                     onMenuOpen={() => setMobileOpen(true)}
+                    onSearchOpen={openCommandPalette}
                 />
             }
         >

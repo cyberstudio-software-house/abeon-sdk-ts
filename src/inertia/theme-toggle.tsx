@@ -34,6 +34,7 @@ export function ThemeToggle({ compact = false }: ThemeToggleProps) {
                 onClick={onClick}
                 aria-label={label}
                 title={label}
+                className="focus-visible:ring-sidebar-ring focus-visible:ring-offset-sidebar"
             >
                 <Icon className="h-4 w-4" aria-hidden />
             </Button>

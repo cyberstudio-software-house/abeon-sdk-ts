@@ -11,6 +11,7 @@ import {
     DropdownMenuTrigger,
     Sheet,
     SheetContent,
+    SheetTitle,
     Tooltip,
     TooltipContent,
     TooltipProvider,
@@ -65,7 +66,7 @@ type NavProps = Omit<
 
 const linkClass = (isActive: boolean, collapsed: boolean) =>
     cn(
-        'relative flex h-9 items-center gap-3 rounded-lg px-3 text-body font-medium transition-colors [@media(pointer:coarse)]:h-11',
+        'relative flex h-9 items-center gap-3 rounded-lg px-3 text-body font-medium transition-colors [@media(pointer:coarse)]:h-11 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring',
         'hover:bg-sidebar-accent hover:text-sidebar-accent-foreground',
         isActive
             ? 'bg-sidebar-accent font-semibold text-sidebar-accent-foreground before:absolute before:inset-y-2 before:left-0 before:w-[3px] before:rounded-full before:bg-sidebar-primary'
@@ -96,7 +97,7 @@ function NavItemRow({
             aria-label={collapsed ? item.label : undefined}
             className={cn(linkClass(!!item.isActive, collapsed), !collapsed && 'flex-1')}
         >
-            {Icon && <Icon className="h-[22px] w-[22px] shrink-0" />}
+            {Icon && <Icon className="h-[22px] w-[22px] shrink-0" aria-hidden />}
             {!collapsed && <span className="flex-1 truncate">{item.label}</span>}
         </Link>
     );
@@ -378,9 +379,11 @@ export function Sidebar({
 
                 <div className="border-t border-sidebar-border p-2 shrink-0">
                     <button
+                        type="button"
                         onClick={() => onCollapsedChange(!collapsed)}
-                        className="flex w-full items-center justify-center rounded-lg p-2 text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground transition-colors"
+                        className="flex w-full items-center justify-center rounded-lg p-2 text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring"
                         aria-label={collapsed ? 'Rozwiń menu' : 'Zwiń menu'}
+                        aria-expanded={!collapsed}
                     >
                         <CollapseIcon collapsed={collapsed} />
                     </button>
@@ -393,7 +396,9 @@ export function Sidebar({
                         side="left"
                         closeLabel="Zamknij menu"
                         className="w-[280px] p-0 bg-sidebar"
+                        aria-describedby={undefined}
                     >
+                        <SheetTitle className="sr-only">Menu</SheetTitle>
                         <div className="flex min-h-topbar items-center border-b border-sidebar-border py-2 pl-4 pr-12 shrink-0">
                             {typeof logo === 'function' ? logo(false) : logo}
                         </div>
