@@ -17,11 +17,13 @@ export function isModalOpen(): boolean {
     return document.querySelector('[aria-modal="true"], [role="dialog"][data-state="open"], [role="alertdialog"][data-state="open"], [role="menu"][data-state="open"]') !== null;
 }
 
-export function useCommandShortcuts(commands: readonly Command[]): void {
+export function useCommandShortcuts(commands: readonly Command[], enabled = true): void {
     const latest = useRef(commands);
     latest.current = commands;
 
     useEffect(() => {
+        if (!enabled) return;
+
         let pressed: string[] = [];
         let timer: ReturnType<typeof setTimeout> | undefined;
 
@@ -79,5 +81,5 @@ export function useCommandShortcuts(commands: readonly Command[]): void {
             reset();
             window.removeEventListener('keydown', onKeyDown);
         };
-    }, []);
+    }, [enabled]);
 }

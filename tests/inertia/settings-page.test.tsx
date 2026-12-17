@@ -65,3 +65,19 @@ describe('Settings theme', () => {
         );
     });
 });
+
+describe('Settings shortcuts', () => {
+    beforeEach(() => {
+        update.mockReset().mockResolvedValue(undefined);
+    });
+
+    it('shows shortcuts on by default and saves switching them off', () => {
+        chrome = {};
+        render(<Settings />);
+
+        const toggle = screen.getByRole('switch', { name: 'Skróty klawiszowe (np. g p)' });
+        expect(toggle).toHaveAttribute('aria-checked', 'true');
+        fireEvent.click(toggle);
+        expect(update).toHaveBeenCalledWith({ chrome: { shortcuts: false } });
+    });
+});
