@@ -25,6 +25,8 @@ export interface ChromePreferences {
     recents?: RecentEntry[];
     /** The user's theme profile (`@abeon/ui` accent name); null follows the organisation's. */
     accent?: string | null;
+    /** Single-key go-to shortcuts such as `g p`; absent means on. */
+    shortcuts?: boolean;
 }
 
 /** What `usePreferences().update()` accepts: `chrome` typed, other namespaces free-form, `version` left to the server. */

@@ -4,8 +4,8 @@ import { fireEvent, render } from '@testing-library/react';
 import type { Command } from '../../src/react/command-registry.js';
 import { useCommandShortcuts } from '../../src/react/command-shortcuts.js';
 
-function Harness({ commands }: { commands: Command[] }) {
-    useCommandShortcuts(commands);
+function Harness({ commands, enabled }: { commands: Command[]; enabled?: boolean }) {
+    useCommandShortcuts(commands, enabled);
 
     return (
         <div>
@@ -102,5 +102,17 @@ describe('useCommandShortcuts', () => {
         const { create, view, press } = setup();
         press('n', view.getByText('btn'));
         expect(create).toHaveBeenCalledTimes(1);
+    });
+
+    it('does nothing when switched off', () => {
+        const create = vi.fn();
+        render(
+            <Harness
+                commands={[{ id: 'create', title: 'Nowa', shortcut: 'n', run: create }]}
+                enabled={false}
+            />,
+        );
+        fireEvent.keyDown(document.body, { key: 'n' });
+        expect(create).not.toHaveBeenCalled();
     });
 });

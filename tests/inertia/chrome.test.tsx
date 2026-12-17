@@ -1,12 +1,27 @@
 import type * as Inertia from '@inertiajs/react';
+import type * as Ui from '@cyberstudio-software-house/ui';
 import type React from 'react';
-import { render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import userEvent from '@testing-library/user-event';
 import { setBasePath } from '../../src/inertia/base-path.js';
 import { Chrome, ChromeProvider } from '../../src/inertia/chrome.js';
 import { navItem } from '../../src/inertia/nav.js';
 import type { PinnedItem } from '../../src/types/preferences.js';
+import { useCommandShortcuts } from '@abeon/sdk-ts/react';
+
+let topbarProps: Record<string, unknown> = {};
+
+vi.mock('@cyberstudio-software-house/ui', async (importOriginal) => {
+    const ui = await importOriginal<typeof Ui>();
+    return {
+        ...ui,
+        Topbar: (props: React.ComponentProps<typeof ui.Topbar>) => {
+            topbarProps = props as unknown as Record<string, unknown>;
+            return ui.Topbar(props);
+        },
+    };
+});
 
 let pinned: PinnedItem[] = [];
 let preferences: Record<string, unknown> = { version: 1, chrome: {} };
@@ -69,7 +84,7 @@ describe('Chrome', () => {
                     </Chrome>
                 </ChromeProvider>,
             );
-            await userEvent.click(screen.getByRole('button', { name: 'AN' }));
+            await userEvent.click(screen.getByRole('button', { name: /^AN$|Menu użytkownika/ }));
 
             expect(await screen.findByRole('menuitem', { name: 'Profil' })).toHaveAttribute(
                 'href',
@@ -212,5 +227,50 @@ describe('Chrome', () => {
 
         expect(screen.getAllByText('Menu').length).toBeGreaterThan(0);
         preferences = { version: 1, chrome: {} };
+    });
+
+    function renderChrome() {
+        return render(
+            <ChromeProvider navGroups={[]}>
+                <Chrome>
+                    <p>Treść</p>
+                </Chrome>
+            </ChromeProvider>,
+        );
+    }
+
+    it('opens the command palette from the topbar search', () => {
+        renderChrome();
+        const opened = vi.fn();
+        window.addEventListener('abeon:command-palette-open', opened);
+
+        act(() => (topbarProps.onSearchOpen as () => void)());
+
+        expect(opened).toHaveBeenCalledTimes(1);
+        window.removeEventListener('abeon:command-palette-open', opened);
+    });
+
+    it('turns single-key shortcuts off when the user switched them off', () => {
+        preferences = { version: 1, chrome: { shortcuts: false } };
+        try {
+            renderChrome();
+            expect(vi.mocked(useCommandShortcuts)).toHaveBeenLastCalledWith([], false);
+        } finally {
+            preferences = { version: 1, chrome: {} };
+        }
+        renderChrome();
+        expect(vi.mocked(useCommandShortcuts)).toHaveBeenLastCalledWith([], true);
+    });
+
+    it('closes the phone menu after a navigation', () => {
+        renderChrome();
+        act(() => (topbarProps.onMenuOpen as () => void)());
+        expect(screen.getByRole('dialog', { name: 'Menu' })).toBeInTheDocument();
+
+        act(() => {
+            document.dispatchEvent(new CustomEvent('inertia:navigate', { detail: { page: {} } }));
+        });
+
+        expect(screen.queryByRole('dialog', { name: 'Menu' })).not.toBeInTheDocument();
     });
 });

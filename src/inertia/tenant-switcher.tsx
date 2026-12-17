@@ -90,7 +90,7 @@ export function TenantSwitcher({ compact = false }: TenantSwitcherProps) {
             <DropdownMenuTrigger asChild>
                 <button
                     type="button"
-                    className="flex items-center gap-2 min-w-0 rounded-md px-1 py-1 -mx-1 hover:bg-sidebar-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60"
+                    className="flex items-center gap-2 min-w-0 rounded-md px-1 py-1 -mx-1 hover:bg-sidebar-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring disabled:opacity-60"
                     disabled={switching}
                     aria-label={`Bieżąca organizacja: ${currentTenant.name}. Zmień organizację.`}
                     data-testid="tenant-switcher"

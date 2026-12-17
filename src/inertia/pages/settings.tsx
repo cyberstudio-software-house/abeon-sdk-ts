@@ -23,6 +23,7 @@ export function SettingsPage() {
 
     const sidebarCollapsed = preferences.chrome?.sidebarCollapsed ?? false;
     const theme: ThemePreference = preferences.chrome?.theme ?? 'system';
+    const shortcuts = preferences.chrome?.shortcuts !== false;
 
     const toggleSidebarDefault = (next: boolean) => {
         void update({ chrome: { sidebarCollapsed: next } });
@@ -112,6 +113,27 @@ export function SettingsPage() {
                             disabled={saving}
                             onCheckedChange={toggleSidebarDefault}
                             aria-label="Zaczynaj z zwiniętym menu"
+                        />
+                    </div>
+                </section>
+
+                <section className="space-y-2">
+                    <Heading level={2} size="lg">
+                        Klawiatura
+                    </Heading>
+                    <div className="flex items-center justify-between">
+                        <div>
+                            <p className="font-medium">Skróty klawiszowe (np. g p)</p>
+                            <p className="text-body text-muted-foreground">
+                                Litery wpisane poza polem tekstowym przenoszą do stron. Wyłącz,
+                                jeśli korzystasz z czytnika ekranu lub sterowania głosem.
+                            </p>
+                        </div>
+                        <Switch
+                            checked={shortcuts}
+                            disabled={saving}
+                            onCheckedChange={(next) => void update({ chrome: { shortcuts: next } })}
+                            aria-label="Skróty klawiszowe (np. g p)"
                         />
                     </div>
                 </section>
