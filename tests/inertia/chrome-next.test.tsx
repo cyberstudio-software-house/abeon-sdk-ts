@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import userEvent from '@testing-library/user-event';
 import { Chrome, ChromeProvider, useChromeHeader } from '../../src/inertia/chrome.js';
 import { navItem } from '../../src/inertia/nav.js';
+import { PageHeader } from '../../src/inertia/page-header.js';
 
 let preferences: Record<string, unknown> = { version: 1, chrome: { nextUi: true } };
 const update = vi.fn();
@@ -161,6 +162,34 @@ describe('Chrome with the new look', () => {
         await userEvent.click(await screen.findByRole('menuitemradio', { name: /Ciemny/ }));
 
         expect(update).toHaveBeenCalledWith({ chrome: { theme: 'dark' } });
+    });
+
+    it('derives breadcrumbs from the menu and lifts page actions into the top bar', async () => {
+        const wide = vi.spyOn(window, 'matchMedia').mockImplementation(
+            (query: string) =>
+                ({
+                    matches: true,
+                    media: query,
+                    addEventListener: vi.fn(),
+                    removeEventListener: vi.fn(),
+                }) as unknown as MediaQueryList,
+        );
+        renderShell(
+            <Chrome>
+                <PageHeader title="Edycja strony" actions={<button type="button">Zapisz</button>} />
+            </Chrome>,
+        );
+        const topbar = within(screen.getByTestId('next-topbar'));
+
+        expect(topbar.getByText('Treści')).toBeInTheDocument();
+        expect(await topbar.findByRole('link', { name: 'Strony' })).toHaveAttribute(
+            'href',
+            '/pages',
+        );
+        expect(topbar.getByText('Edycja strony')).toHaveAttribute('aria-current', 'page');
+        expect(await topbar.findByRole('button', { name: 'Zapisz' })).toBeInTheDocument();
+        expect(screen.getAllByRole('button', { name: 'Zapisz' })).toHaveLength(1);
+        wide.mockRestore();
     });
 
     it('takes breadcrumbs passed to Chrome directly', () => {

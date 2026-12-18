@@ -41,6 +41,7 @@ import { useAccent } from './use-accent.js';
 import { toAppCategories, toAppManifests, toNotificationItems } from './chrome-mappers.js';
 import { buildChromeCommands } from './palette-commands.js';
 import { useNextUi } from './theme-effect.js';
+import { ChromePageContext, ChromePageSettersContext } from './chrome-page.js';
 import {
     NextTopbar,
     SidebarSearch,
@@ -77,12 +78,20 @@ const SetChromeHeaderContext = createContext<(header: ChromeHeader | null) => vo
 
 export function ChromeProvider({ children, ...config }: ChromeConfig & { children: ReactNode }) {
     const [header, setHeader] = useState<ChromeHeader | null>(null);
+    const [title, setTitle] = useState<string | null>(null);
+    const [actionsSlot, setActionsSlot] = useState<HTMLElement | null>(null);
+    const setters = useMemo(() => ({ setTitle, setActionsSlot }), []);
+    const page = useMemo(() => ({ title, actionsSlot }), [title, actionsSlot]);
 
     return (
         <ChromeConfigContext.Provider value={config}>
             <SetChromeHeaderContext.Provider value={setHeader}>
                 <ChromeHeaderContext.Provider value={header}>
-                    {children}
+                    <ChromePageSettersContext.Provider value={setters}>
+                        <ChromePageContext.Provider value={page}>
+                            {children}
+                        </ChromePageContext.Provider>
+                    </ChromePageSettersContext.Provider>
                 </ChromeHeaderContext.Provider>
             </SetChromeHeaderContext.Provider>
         </ChromeConfigContext.Provider>
@@ -118,6 +127,8 @@ export function Chrome({ children, breadcrumbs, actions }: ChromeProps) {
     const { preferences, update } = usePreferences();
     const nextUi = useNextUi();
     const pageHeader = useContext(ChromeHeaderContext);
+    const chromePage = useContext(ChromePageContext);
+    const pageSetters = useContext(ChromePageSettersContext);
     useAccent();
     const {
         notifications,
@@ -273,6 +284,25 @@ export function Chrome({ children, breadcrumbs, actions }: ChromeProps) {
         }))
         .filter((g) => g.items.length > 0);
 
+    const activeEntry = navGroups
+        .flatMap((group) =>
+            group.items.filter((item) => item.isActive).map((item) => ({ group, item })),
+        )
+        .sort((a, b) => b.item.href.length - a.item.href.length)[0];
+    const defaultBreadcrumbs: ChromeBreadcrumb[] = activeEntry
+        ? [
+              ...(activeEntry.group.label ? [{ label: activeEntry.group.label }] : []),
+              chromePage.title && chromePage.title !== activeEntry.item.label
+                  ? { label: activeEntry.item.label, href: activeEntry.item.href }
+                  : { label: activeEntry.item.label },
+              ...(chromePage.title && chromePage.title !== activeEntry.item.label
+                  ? [{ label: chromePage.title }]
+                  : []),
+          ]
+        : chromePage.title
+          ? [{ label: chromePage.title }]
+          : [];
+
     const appName = currentAppId ? appLabel(currentAppId, apps) : '';
     const orgSubtitle = [appName, currentTenant?.host ?? window.location.hostname]
         .filter(Boolean)
@@ -336,10 +366,12 @@ export function Chrome({ children, breadcrumbs, actions }: ChromeProps) {
                 nextUi ? (
                     <NextTopbar
                         header={{
-                            breadcrumbs: breadcrumbs ?? pageHeader?.breadcrumbs,
+                            breadcrumbs:
+                                breadcrumbs ?? pageHeader?.breadcrumbs ?? defaultBreadcrumbs,
                             actions: actions ?? pageHeader?.actions,
                         }}
                         collapsed={collapsed}
+                        actionsSlotRef={pageSetters?.setActionsSlot}
                         onMenuOpen={() => setMobileOpen(true)}
                         notifications={notificationItems}
                         unreadCount={unreadCount}

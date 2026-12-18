@@ -182,6 +182,7 @@ export function SidebarUser({
 export function NextTopbar({
     header,
     collapsed,
+    actionsSlotRef,
     onMenuOpen,
     notifications,
     unreadCount,
@@ -195,6 +196,7 @@ export function NextTopbar({
 }: {
     header: ChromeHeader;
     collapsed: boolean;
+    actionsSlotRef?: (slot: HTMLElement | null) => void;
     onMenuOpen: () => void;
     notifications: NotificationItem[];
     unreadCount: number;
@@ -255,6 +257,7 @@ export function NextTopbar({
                 </Breadcrumb>
             )}
             <div className="flex-1" />
+            <div ref={actionsSlotRef} className="flex items-center gap-2 empty:hidden" />
             {header.actions && <div className="flex items-center gap-2">{header.actions}</div>}
             <AppSwitcher
                 apps={apps}
