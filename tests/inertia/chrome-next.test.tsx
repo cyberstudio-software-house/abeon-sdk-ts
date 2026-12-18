@@ -186,8 +186,15 @@ describe('Chrome with the new look', () => {
         window.removeEventListener('abeon:command-palette-open', opened);
     });
 
-    it('keeps today’s shell when the switch is off', () => {
+    it('is on when the user never chose', () => {
         preferences = { version: 1, chrome: {} };
+        renderShell();
+
+        expect(screen.getByTestId('next-topbar')).toBeInTheDocument();
+    });
+
+    it('keeps the old shell when the switch is off', () => {
+        preferences = { version: 1, chrome: { nextUi: false } };
         renderShell();
 
         expect(screen.queryByTestId('next-topbar')).not.toBeInTheDocument();

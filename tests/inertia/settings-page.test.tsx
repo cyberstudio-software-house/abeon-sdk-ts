@@ -90,21 +90,23 @@ describe('Settings new look', () => {
         update.mockReset().mockResolvedValue(undefined);
     });
 
-    it('switches the new look on and off', () => {
+    it('shows the new look on by default and lets the user go back', () => {
         chrome = {};
         const { unmount } = render(<Settings />);
-        const toggle = screen.getByRole('switch', { name: 'Nowy wygląd (beta)' });
-        expect(toggle).toHaveAttribute('aria-checked', 'false');
+        const toggle = screen.getByRole('switch', { name: 'Nowy wygląd' });
+        expect(toggle).toHaveAttribute('aria-checked', 'true');
         expect(
-            screen.getByText('Nowy układ pulpitu, list i edytora. Możesz wrócić w każdej chwili.'),
+            screen.getByText(
+                'Nowy układ pulpitu, list i edytora. Wyłącz, aby wrócić do poprzedniego wyglądu.',
+            ),
         ).toBeInTheDocument();
         fireEvent.click(toggle);
-        expect(update).toHaveBeenCalledWith({ chrome: { nextUi: true } });
+        expect(update).toHaveBeenCalledWith({ chrome: { nextUi: false } });
         unmount();
 
-        chrome = { nextUi: true };
+        chrome = { nextUi: false };
         render(<Settings />);
-        fireEvent.click(screen.getByRole('switch', { name: 'Nowy wygląd (beta)' }));
-        expect(update).toHaveBeenCalledWith({ chrome: { nextUi: false } });
+        fireEvent.click(screen.getByRole('switch', { name: 'Nowy wygląd' }));
+        expect(update).toHaveBeenCalledWith({ chrome: { nextUi: true } });
     });
 });

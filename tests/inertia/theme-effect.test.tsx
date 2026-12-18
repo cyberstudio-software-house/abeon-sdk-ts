@@ -58,7 +58,7 @@ describe('ThemeEffect', () => {
         const { rerender } = render(<ThemeEffect />);
         expect(document.documentElement.getAttribute('data-ui')).toBe('next');
 
-        usePreferencesMock.mockReturnValue({ preferences: { version: 1, chrome: {} } });
+        usePreferencesMock.mockReturnValue({ preferences: { version: 1, chrome: { nextUi: false } } });
         rerender(<ThemeEffect />);
         expect(document.documentElement.hasAttribute('data-ui')).toBe(false);
     });

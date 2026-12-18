@@ -27,7 +27,7 @@ export interface ChromePreferences {
     accent?: string | null;
     /** Single-key go-to shortcuts such as `g p`; absent means on. */
     shortcuts?: boolean;
-    /** The "Nowy wygląd (beta)" switch: sets `data-ui="next"` on `<html>`; absent means off. */
+    /** The "Nowy wygląd" switch: sets `data-ui="next"` on `<html>`; absent means on. */
     nextUi?: boolean;
 }
 

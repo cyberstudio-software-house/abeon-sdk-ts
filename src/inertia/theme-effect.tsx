@@ -5,7 +5,7 @@ import type { ThemePreference } from '@abeon/sdk-ts';
 export function ThemeEffect(): null {
     const { preferences } = usePreferences();
     const theme: ThemePreference = preferences.chrome?.theme ?? 'system';
-    const nextUi = preferences.chrome?.nextUi === true;
+    const nextUi = preferences.chrome?.nextUi !== false;
 
     useEffect(() => {
         const root = document.documentElement;
@@ -38,5 +38,5 @@ export function ThemeEffect(): null {
 }
 
 export function useNextUi(): boolean {
-    return usePreferences().preferences.chrome?.nextUi === true;
+    return usePreferences().preferences.chrome?.nextUi !== false;
 }

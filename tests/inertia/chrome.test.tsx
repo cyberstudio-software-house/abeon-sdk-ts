@@ -24,7 +24,7 @@ vi.mock('@cyberstudio-software-house/ui', async (importOriginal) => {
 });
 
 let pinned: PinnedItem[] = [];
-let preferences: Record<string, unknown> = { version: 1, chrome: {} };
+let preferences: Record<string, unknown> = { version: 1, chrome: { nextUi: false } };
 const update = vi.fn();
 
 const user = {
@@ -207,7 +207,7 @@ describe('Chrome', () => {
     });
 
     it('keeps a default folded group open once the user opened it', () => {
-        preferences = { version: 1, chrome: {}, sidebarOpenGroups: { cms: ['more'] } };
+        preferences = { version: 1, chrome: { nextUi: false }, sidebarOpenGroups: { cms: ['more'] } };
         render(
             <ChromeProvider
                 navGroups={[
@@ -226,7 +226,7 @@ describe('Chrome', () => {
         );
 
         expect(screen.getAllByText('Menu').length).toBeGreaterThan(0);
-        preferences = { version: 1, chrome: {} };
+        preferences = { version: 1, chrome: { nextUi: false } };
     });
 
     function renderChrome() {
@@ -251,12 +251,12 @@ describe('Chrome', () => {
     });
 
     it('turns single-key shortcuts off when the user switched them off', () => {
-        preferences = { version: 1, chrome: { shortcuts: false } };
+        preferences = { version: 1, chrome: { shortcuts: false, nextUi: false } };
         try {
             renderChrome();
             expect(vi.mocked(useCommandShortcuts)).toHaveBeenLastCalledWith([], false);
         } finally {
-            preferences = { version: 1, chrome: {} };
+            preferences = { version: 1, chrome: { nextUi: false } };
         }
         renderChrome();
         expect(vi.mocked(useCommandShortcuts)).toHaveBeenLastCalledWith([], true);
