@@ -98,7 +98,7 @@ function NavBadge({ item }: { item: SidebarNavItem }) {
             className={cn(
                 'ml-auto shrink-0 text-caption tabular-nums',
                 item.badgeHighlight
-                    ? 'rounded-full bg-sidebar-primary/15 px-1.5 font-semibold text-sidebar-primary'
+                    ? 'rounded-full bg-sidebar-primary/15 px-1.5 font-semibold text-sidebar-primary-soft'
                     : 'text-sidebar-muted',
             )}
         >
