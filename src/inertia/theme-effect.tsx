@@ -5,6 +5,13 @@ import type { ThemePreference } from '@abeon/sdk-ts';
 export function ThemeEffect(): null {
     const { preferences } = usePreferences();
     const theme: ThemePreference = preferences.chrome?.theme ?? 'system';
+    const nextUi = preferences.chrome?.nextUi === true;
+
+    useEffect(() => {
+        const root = document.documentElement;
+        if (nextUi) root.setAttribute('data-ui', 'next');
+        else root.removeAttribute('data-ui');
+    }, [nextUi]);
 
     useEffect(() => {
         const root = document.documentElement;
@@ -28,4 +35,8 @@ export function ThemeEffect(): null {
     }, [theme]);
 
     return null;
+}
+
+export function useNextUi(): boolean {
+    return usePreferences().preferences.chrome?.nextUi === true;
 }

@@ -50,7 +50,10 @@ describe('Settings theme', () => {
         render(<Settings />);
 
         expect(screen.getByRole('radiogroup', { name: 'Motyw' })).toBeInTheDocument();
-        expect(screen.getByRole('radio', { name: 'Ciemny' })).toHaveAttribute('aria-checked', 'true');
+        expect(screen.getByRole('radio', { name: 'Ciemny' })).toHaveAttribute(
+            'aria-checked',
+            'true',
+        );
         fireEvent.click(screen.getByRole('radio', { name: 'Systemowy' }));
         expect(update).toHaveBeenCalledWith({ chrome: { theme: 'system' } });
     });
@@ -79,5 +82,29 @@ describe('Settings shortcuts', () => {
         expect(toggle).toHaveAttribute('aria-checked', 'true');
         fireEvent.click(toggle);
         expect(update).toHaveBeenCalledWith({ chrome: { shortcuts: false } });
+    });
+});
+
+describe('Settings new look', () => {
+    beforeEach(() => {
+        update.mockReset().mockResolvedValue(undefined);
+    });
+
+    it('switches the new look on and off', () => {
+        chrome = {};
+        const { unmount } = render(<Settings />);
+        const toggle = screen.getByRole('switch', { name: 'Nowy wygląd (beta)' });
+        expect(toggle).toHaveAttribute('aria-checked', 'false');
+        expect(
+            screen.getByText('Nowy układ pulpitu, list i edytora. Możesz wrócić w każdej chwili.'),
+        ).toBeInTheDocument();
+        fireEvent.click(toggle);
+        expect(update).toHaveBeenCalledWith({ chrome: { nextUi: true } });
+        unmount();
+
+        chrome = { nextUi: true };
+        render(<Settings />);
+        fireEvent.click(screen.getByRole('switch', { name: 'Nowy wygląd (beta)' }));
+        expect(update).toHaveBeenCalledWith({ chrome: { nextUi: false } });
     });
 });

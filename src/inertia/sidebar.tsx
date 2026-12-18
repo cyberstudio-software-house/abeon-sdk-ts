@@ -26,12 +26,15 @@ import {
 } from '@cyberstudio-software-house/ui';
 import type { SidebarPin } from '@abeon/sdk-ts/client';
 import { NAV_ITEM_LABELS, PINNED_SECTIONS_LABELS, groupMenuLabel } from './labels.js';
-import { isGroupFolded } from './nav.js';
+import { groupColor, isGroupFolded } from './nav.js';
+
+type SidebarNavItem = NavItem & { iconName?: string; badgeHighlight?: boolean };
 
 type SidebarGroup = Omit<NavGroup, 'items'> & {
-    items: (NavItem & { iconName?: string })[];
+    items: SidebarNavItem[];
     collapsed?: boolean;
     iconName?: string;
+    color?: string;
 };
 
 export interface SidebarProps {
@@ -56,12 +59,14 @@ export interface SidebarProps {
     onAddSection: (label: string) => void;
     onRenameSection: (sectionId: string, label: string) => void;
     onRemoveSection: (sectionId: string) => void;
+    next?: boolean;
+    footer?: (collapsed: boolean) => ReactNode;
     className?: string;
 }
 
 type NavProps = Omit<
     SidebarProps,
-    'onCollapsedChange' | 'mobileOpen' | 'onMobileOpenChange' | 'logo' | 'className'
+    'onCollapsedChange' | 'mobileOpen' | 'onMobileOpenChange' | 'logo' | 'footer' | 'className'
 >;
 
 const linkClass = (isActive: boolean, collapsed: boolean) =>
@@ -74,16 +79,46 @@ const linkClass = (isActive: boolean, collapsed: boolean) =>
         collapsed && 'justify-center px-0 w-11 h-11',
     );
 
+const nextLinkClass = (isActive: boolean, collapsed: boolean) =>
+    cn(
+        'relative flex h-8 items-center gap-2.5 rounded-md px-2.5 text-body font-medium transition-colors [@media(pointer:coarse)]:h-11 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring',
+        'hover:bg-sidebar-accent hover:text-sidebar-accent-foreground',
+        isActive
+            ? 'bg-sidebar-accent font-semibold text-sidebar-accent-foreground before:absolute before:inset-y-2 before:-left-2 before:w-0.5 before:rounded-full before:bg-sidebar-primary'
+            : 'text-sidebar-foreground',
+        collapsed && 'justify-center px-0 w-11 h-11',
+    );
+
+function NavBadge({ item }: { item: SidebarNavItem }) {
+    if (item.badge === undefined || item.badge === null || item.badge === '') return null;
+
+    return (
+        <span
+            data-testid={`nav-badge-${item.id}`}
+            className={cn(
+                'ml-auto shrink-0 text-caption tabular-nums',
+                item.badgeHighlight
+                    ? 'rounded-full bg-sidebar-primary/15 px-1.5 font-semibold text-sidebar-primary'
+                    : 'text-sidebar-muted',
+            )}
+        >
+            {item.badge}
+        </span>
+    );
+}
+
 function NavItemRow({
     item,
     collapsed,
+    next = false,
     sections,
     isPinned,
     onPin,
     onUnpin,
 }: {
-    item: NavItem & { iconName?: string };
+    item: SidebarNavItem;
     collapsed: boolean;
+    next?: boolean;
     sections: PinnedSection[];
     isPinned: (id: string) => boolean;
     onPin: (payload: PinItemPayload) => void;
@@ -95,10 +130,19 @@ function NavItemRow({
             href={withBase(item.href)}
             aria-current={item.isActive ? 'page' : undefined}
             aria-label={collapsed ? item.label : undefined}
-            className={cn(linkClass(!!item.isActive, collapsed), !collapsed && 'flex-1')}
+            className={cn(
+                (next ? nextLinkClass : linkClass)(!!item.isActive, collapsed),
+                !collapsed && 'flex-1',
+            )}
         >
-            {Icon && <Icon className="h-[22px] w-[22px] shrink-0" aria-hidden />}
+            {Icon && (
+                <Icon
+                    className={cn('shrink-0', next ? 'h-4 w-4' : 'h-[22px] w-[22px]')}
+                    aria-hidden
+                />
+            )}
             {!collapsed && <span className="flex-1 truncate">{item.label}</span>}
+            {next && !collapsed && <NavBadge item={item} />}
         </Link>
     );
 
@@ -213,6 +257,7 @@ function Nav({
     pinned,
     sections,
     collapsed,
+    next = false,
     closedGroups = [],
     openedGroups = [],
     onGroupToggle,
@@ -238,6 +283,7 @@ function Nav({
                     key={item.id}
                     item={item}
                     collapsed={collapsed}
+                    next={next}
                     sections={sections}
                     isPinned={isPinned}
                     onPin={onPin}
@@ -262,23 +308,38 @@ function Nav({
 
         const open = !folded || group.items.some((item) => item.isActive);
         const listId = `nav-group-${group.id}`;
+        const heading = next ? (
+            <span className="flex min-w-0 items-center gap-1.5">
+                <span
+                    aria-hidden
+                    data-testid={`nav-group-color-${group.id}`}
+                    className="h-2 w-2 shrink-0 rounded-sm"
+                    style={{ backgroundColor: groupColor(group, labelledGroups.indexOf(group)) }}
+                />
+                <span className="truncate">{group.label}</span>
+            </span>
+        ) : (
+            group.label
+        );
+        const headingClass = next
+            ? 'px-2.5 pb-1.5 pt-3.5 text-caption font-semibold text-sidebar-muted'
+            : 'px-3 py-2 text-label font-medium text-sidebar-muted';
 
         return (
-            <div key={group.id} className="mb-2">
-                {group.label && !foldable && (
-                    <div className="px-3 py-2 text-label font-medium text-sidebar-muted">
-                        {group.label}
-                    </div>
-                )}
+            <div key={group.id} className={next ? 'mb-0.5' : 'mb-2'}>
+                {group.label && !foldable && <div className={headingClass}>{heading}</div>}
                 {foldable && (
                     <button
                         type="button"
                         aria-expanded={open}
                         aria-controls={open ? listId : undefined}
                         onClick={() => onGroupToggle?.(group.id)}
-                        className="flex w-full items-center justify-between rounded-md px-3 py-2 text-label font-medium text-sidebar-muted hover:text-sidebar-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring"
+                        className={cn(
+                            'flex w-full items-center justify-between rounded-md hover:text-sidebar-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring',
+                            headingClass,
+                        )}
                     >
-                        {group.label}
+                        {heading}
                         <ChevronIcon open={open} />
                     </button>
                 )}
@@ -354,9 +415,27 @@ export function Sidebar({
     mobileOpen,
     onMobileOpenChange,
     logo,
+    footer,
     className,
     ...navProps
 }: SidebarProps) {
+    const next = !!navProps.next;
+    const collapseButton = (
+        <button
+            type="button"
+            onClick={() => onCollapsedChange(!collapsed)}
+            className={cn(
+                'flex items-center justify-center rounded-lg p-2 text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring',
+                !next && 'w-full',
+            )}
+            aria-label={collapsed ? 'Rozwiń menu' : 'Zwiń menu'}
+            aria-expanded={!collapsed}
+        >
+            <CollapseIcon collapsed={collapsed} />
+        </button>
+    );
+    const header = (narrow: boolean) => (typeof logo === 'function' ? logo(narrow) : logo);
+
     return (
         <TooltipProvider delayDuration={0}>
             <aside
@@ -368,26 +447,35 @@ export function Sidebar({
             >
                 <div
                     className={cn(
-                        'flex min-h-topbar items-center border-b border-sidebar-border py-2 shrink-0',
-                        collapsed ? 'justify-center px-0' : 'px-4',
+                        'flex shrink-0',
+                        next
+                            ? cn('flex-col gap-1 px-2 pt-2', collapsed && 'items-center')
+                            : cn(
+                                  'min-h-topbar items-center border-b border-sidebar-border py-2',
+                                  collapsed ? 'justify-center px-0' : 'px-4',
+                              ),
                     )}
                 >
-                    {typeof logo === 'function' ? logo(collapsed) : logo}
+                    {header(collapsed)}
                 </div>
 
                 <Nav {...navProps} collapsed={collapsed} />
 
-                <div className="border-t border-sidebar-border p-2 shrink-0">
-                    <button
-                        type="button"
-                        onClick={() => onCollapsedChange(!collapsed)}
-                        className="flex w-full items-center justify-center rounded-lg p-2 text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring"
-                        aria-label={collapsed ? 'Rozwiń menu' : 'Zwiń menu'}
-                        aria-expanded={!collapsed}
+                {next ? (
+                    <div
+                        className={cn(
+                            'flex shrink-0 gap-1 border-t border-sidebar-border p-2',
+                            collapsed ? 'flex-col items-center' : 'items-center',
+                        )}
                     >
-                        <CollapseIcon collapsed={collapsed} />
-                    </button>
-                </div>
+                        {footer?.(collapsed)}
+                        {collapseButton}
+                    </div>
+                ) : (
+                    <div className="border-t border-sidebar-border p-2 shrink-0">
+                        {collapseButton}
+                    </div>
+                )}
             </aside>
 
             <div className="md:hidden">
@@ -395,14 +483,26 @@ export function Sidebar({
                     <SheetContent
                         side="left"
                         closeLabel="Zamknij menu"
-                        className="w-[280px] p-0 bg-sidebar"
+                        className={cn('w-[280px] p-0 bg-sidebar', next && 'flex flex-col')}
                         aria-describedby={undefined}
                     >
                         <SheetTitle className="sr-only">Menu</SheetTitle>
-                        <div className="flex min-h-topbar items-center border-b border-sidebar-border py-2 pl-4 pr-12 shrink-0">
-                            {typeof logo === 'function' ? logo(false) : logo}
+                        <div
+                            className={cn(
+                                'flex shrink-0 pr-12',
+                                next
+                                    ? 'flex-col gap-1 pl-2 pt-2'
+                                    : 'min-h-topbar items-center border-b border-sidebar-border py-2 pl-4',
+                            )}
+                        >
+                            {header(false)}
                         </div>
                         <Nav {...navProps} collapsed={false} />
+                        {next && footer && (
+                            <div className="flex shrink-0 items-center gap-1 border-t border-sidebar-border p-2">
+                                {footer(false)}
+                            </div>
+                        )}
                     </SheetContent>
                 </Sheet>
             </div>

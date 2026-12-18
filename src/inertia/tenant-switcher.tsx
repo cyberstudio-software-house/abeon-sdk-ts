@@ -11,11 +11,14 @@ import {
     toast,
     toastError,
 } from '@cyberstudio-software-house/ui';
+import { ChevronsUpDown } from 'lucide-react';
 import { useTenant } from '@abeon/sdk-ts/react';
 import { basePath } from './base-path.js';
 
 interface TenantSwitcherProps {
     compact?: boolean;
+    variant?: 'inline' | 'block';
+    subtitle?: string;
 }
 
 function initials(name: string): string {
@@ -53,7 +56,11 @@ export function useOrganisationSwitch(): (orgId: number, name: string) => Promis
     };
 }
 
-export function TenantSwitcher({ compact = false }: TenantSwitcherProps) {
+export function TenantSwitcher({
+    compact = false,
+    variant = 'inline',
+    subtitle,
+}: TenantSwitcherProps) {
     const { tenants, currentTenant, canSwitch, switching } = useTenant();
     const [open, setOpen] = useState(false);
     const switchOrganisation = useOrganisationSwitch();
@@ -62,25 +69,48 @@ export function TenantSwitcher({ compact = false }: TenantSwitcherProps) {
         return null;
     }
 
-    const badge = (
+    const block = variant === 'block';
+    const badge = block ? (
+        <span
+            aria-hidden
+            className="flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-sidebar-primary font-display text-2xs font-bold text-sidebar-primary-foreground"
+        >
+            {currentTenant.logo_url ? (
+                <img src={currentTenant.logo_url} alt="" className="h-full w-full object-cover" />
+            ) : (
+                initials(currentTenant.name)
+            )}
+        </span>
+    ) : (
         <Avatar className="h-6 w-6 shrink-0">
             <AvatarFallback className="bg-sidebar-primary text-2xs font-semibold text-sidebar-primary-foreground">
                 {initials(currentTenant.name)}
             </AvatarFallback>
         </Avatar>
     );
+    const label = block ? (
+        <span className="flex min-w-0 flex-1 flex-col text-left">
+            <span className="truncate text-body font-semibold leading-tight text-sidebar-accent-foreground">
+                {currentTenant.name}
+            </span>
+            {subtitle && (
+                <span className="truncate text-caption text-sidebar-muted">{subtitle}</span>
+            )}
+        </span>
+    ) : (
+        <span className="truncate text-body font-medium">{currentTenant.name}</span>
+    );
+    const blockClass = 'flex w-full items-center gap-2.5 min-w-0 rounded-lg p-2';
 
     if (!canSwitch) {
         return (
             <div
-                className="flex items-center gap-2 min-w-0"
+                className={block ? blockClass : 'flex items-center gap-2 min-w-0'}
                 title={currentTenant.name}
                 data-testid="tenant-label"
             >
                 {badge}
-                {!compact && (
-                    <span className="truncate text-body font-medium">{currentTenant.name}</span>
-                )}
+                {!compact && label}
             </div>
         );
     }
@@ -90,14 +120,22 @@ export function TenantSwitcher({ compact = false }: TenantSwitcherProps) {
             <DropdownMenuTrigger asChild>
                 <button
                     type="button"
-                    className="flex items-center gap-2 min-w-0 rounded-md px-1 py-1 -mx-1 hover:bg-sidebar-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring disabled:opacity-60"
+                    className={
+                        block
+                            ? `${blockClass} hover:bg-sidebar-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring disabled:opacity-60`
+                            : 'flex items-center gap-2 min-w-0 rounded-md px-1 py-1 -mx-1 hover:bg-sidebar-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring disabled:opacity-60'
+                    }
                     disabled={switching}
                     aria-label={`Bieżąca organizacja: ${currentTenant.name}. Zmień organizację.`}
                     data-testid="tenant-switcher"
                 >
                     {badge}
-                    {!compact && (
-                        <span className="truncate text-body font-medium">{currentTenant.name}</span>
+                    {!compact && label}
+                    {block && !compact && (
+                        <ChevronsUpDown
+                            className="h-3.5 w-3.5 shrink-0 text-sidebar-muted"
+                            aria-hidden
+                        />
                     )}
                 </button>
             </DropdownMenuTrigger>
@@ -122,7 +160,9 @@ export function TenantSwitcher({ compact = false }: TenantSwitcherProps) {
                         </Avatar>
                         <span className="truncate">{tenant.name}</span>
                         {tenant.current && (
-                            <span className="ml-auto text-caption text-muted-foreground">bieżąca</span>
+                            <span className="ml-auto text-caption text-muted-foreground">
+                                bieżąca
+                            </span>
                         )}
                     </DropdownMenuItem>
                 ))}

@@ -5,6 +5,7 @@ export {
     navItem,
     isActiveHref,
     navAllowed,
+    groupColor,
     type AppNavItem,
     type AppNavGroup,
     type NavPermissions,
@@ -44,11 +45,19 @@ export { useRecordRecent } from './use-record-recent.js';
 export { DocumentTitle } from './document-title.js';
 export { Link } from './link.js';
 export { PageHeader } from './page-header.js';
-export { ThemeEffect } from './theme-effect.js';
+export { ThemeEffect, useNextUi } from './theme-effect.js';
 export { ThemeToggle, THEME_LABELS } from './theme-toggle.js';
 export { TenantSwitcher, useOrganisationSwitch } from './tenant-switcher.js';
 export { FocalPointPicker } from './focal-point-picker.js';
-export { Chrome, ChromeProvider, type ChromeConfig, type AbeonPageProps } from './chrome.js';
+export {
+    Chrome,
+    ChromeProvider,
+    useChromeHeader,
+    type ChromeConfig,
+    type ChromeProps,
+    type AbeonPageProps,
+} from './chrome.js';
+export type { ChromeBreadcrumb, ChromeHeader } from './next-shell.js';
 export { ErrorPage, ForbiddenPage, NotFoundPage, ServerErrorPage } from './pages/error-page.js';
 export { WrongOrganisationPage, type WrongOrganisationProps } from './pages/wrong-organisation.js';
 export { AdminOrganisationPage } from './pages/organisation.js';

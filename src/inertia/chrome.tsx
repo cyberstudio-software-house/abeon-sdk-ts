@@ -8,7 +8,7 @@ import {
     type ReactNode,
 } from 'react';
 import { router, usePage } from '@inertiajs/react';
-import { AppShell, Topbar } from '@cyberstudio-software-house/ui';
+import { AppShell, Topbar, cn } from '@cyberstudio-software-house/ui';
 import {
     useApi,
     useApps,
@@ -36,10 +36,18 @@ import { TenantSwitcher, useOrganisationSwitch } from './tenant-switcher.js';
 import { Sidebar } from './sidebar.js';
 import { echoFor, type ReverbProps } from './echo.js';
 import { stripBase, withBase } from './base-path.js';
-import { usePinActions } from './use-pin-actions.js';
+import { appLabel, usePinActions } from './use-pin-actions.js';
 import { useAccent } from './use-accent.js';
 import { toAppCategories, toAppManifests, toNotificationItems } from './chrome-mappers.js';
 import { buildChromeCommands } from './palette-commands.js';
+import { useNextUi } from './theme-effect.js';
+import {
+    NextTopbar,
+    SidebarSearch,
+    SidebarUser,
+    type ChromeBreadcrumb,
+    type ChromeHeader,
+} from './next-shell.js';
 
 const COMMAND_PALETTE_OPEN_EVENT = 'abeon:command-palette-open';
 
@@ -64,12 +72,37 @@ export interface ChromeConfig {
 }
 
 const ChromeConfigContext = createContext<ChromeConfig>({ navGroups: [] });
+const ChromeHeaderContext = createContext<ChromeHeader | null>(null);
+const SetChromeHeaderContext = createContext<(header: ChromeHeader | null) => void>(() => {});
 
 export function ChromeProvider({ children, ...config }: ChromeConfig & { children: ReactNode }) {
-    return <ChromeConfigContext.Provider value={config}>{children}</ChromeConfigContext.Provider>;
+    const [header, setHeader] = useState<ChromeHeader | null>(null);
+
+    return (
+        <ChromeConfigContext.Provider value={config}>
+            <SetChromeHeaderContext.Provider value={setHeader}>
+                <ChromeHeaderContext.Provider value={header}>
+                    {children}
+                </ChromeHeaderContext.Provider>
+            </SetChromeHeaderContext.Provider>
+        </ChromeConfigContext.Provider>
+    );
 }
 
-export function Chrome({ children }: { children: ReactNode }) {
+export function useChromeHeader({ breadcrumbs, actions }: ChromeHeader): void {
+    const setHeader = useContext(SetChromeHeaderContext);
+
+    useEffect(() => setHeader({ breadcrumbs, actions }), [setHeader, breadcrumbs, actions]);
+    useEffect(() => () => setHeader(null), [setHeader]);
+}
+
+export interface ChromeProps {
+    children: ReactNode;
+    breadcrumbs?: ChromeBreadcrumb[];
+    actions?: ReactNode;
+}
+
+export function Chrome({ children, breadcrumbs, actions }: ChromeProps) {
     const {
         navGroups: configuredGroups,
         navPermissions = {},
@@ -83,6 +116,8 @@ export function Chrome({ children }: { children: ReactNode }) {
     const api = useApi();
     const pins = usePinActions();
     const { preferences, update } = usePreferences();
+    const nextUi = useNextUi();
+    const pageHeader = useContext(ChromeHeaderContext);
     useAccent();
     const {
         notifications,
@@ -114,7 +149,7 @@ export function Chrome({ children }: { children: ReactNode }) {
         [configuredGroups, navPermissions, hasPermission],
     );
     const navigate = useCallback((href: string) => router.visit(withBase(href)), []);
-    const { tenants, canSwitch } = useTenant();
+    const { tenants, canSwitch, currentTenant } = useTenant();
     const switchOrganisation = useOrganisationSwitch();
     const setTheme = useCallback(
         (theme: ThemePreference) => void update({ chrome: { theme } }),
@@ -238,6 +273,29 @@ export function Chrome({ children }: { children: ReactNode }) {
         }))
         .filter((g) => g.items.length > 0);
 
+    const appName = currentAppId ? appLabel(currentAppId, apps) : '';
+    const orgSubtitle = [appName, currentTenant?.host ?? window.location.hostname]
+        .filter(Boolean)
+        .join(' · ');
+
+    const sidebarLogo = nextUi
+        ? (narrow: boolean) => (
+              <div className={cn('flex w-full min-w-0 flex-col gap-1', narrow && 'items-center')}>
+                  <TenantSwitcher variant="block" compact={narrow} subtitle={orgSubtitle} />
+                  {sidebarExtra?.(narrow)}
+                  <SidebarSearch compact={narrow} onOpen={openCommandPalette} />
+              </div>
+          )
+        : (narrow: boolean) => (
+              <div className="flex flex-col gap-2 w-full min-w-0 text-sidebar-accent-foreground">
+                  <div className="flex items-center justify-between gap-2 w-full min-w-0">
+                      <TenantSwitcher compact={narrow} />
+                      <ThemeToggle compact />
+                  </div>
+                  {sidebarExtra?.(narrow)}
+              </div>
+          );
+
     return (
         <AppShell
             variant="app"
@@ -262,40 +320,56 @@ export function Chrome({ children }: { children: ReactNode }) {
                     onAddSection={pins.addSection}
                     onRenameSection={pins.renameSection}
                     onRemoveSection={pins.removeSection}
-                    logo={(narrow) => (
-                        <div className="flex flex-col gap-2 w-full min-w-0 text-sidebar-accent-foreground">
-                            <div className="flex items-center justify-between gap-2 w-full min-w-0">
-                                <TenantSwitcher compact={narrow} />
-                                <ThemeToggle compact />
-                            </div>
-                            {sidebarExtra?.(narrow)}
-                        </div>
+                    logo={sidebarLogo}
+                    next={nextUi}
+                    footer={(narrow) => (
+                        <SidebarUser
+                            user={user}
+                            initials={initials}
+                            compact={narrow}
+                            onSignOut={() => void handleSignOut()}
+                        />
                     )}
                 />
             }
             topbar={
-                <Topbar
-                    apps={appManifests}
-                    appCategories={appCategories}
-                    currentAppId={currentAppId}
-                    appsError={appsError ? 'Nie udało się pobrać listy aplikacji.' : null}
-                    onAppsRetry={refreshApps}
-                    notifications={notificationItems}
-                    notificationsError={
-                        notificationsError ? 'Nie udało się wczytać powiadomień.' : null
-                    }
-                    onNotificationsRetry={() => void refreshNotifications()}
-                    unreadCount={unreadCount}
-                    user={topbarUser}
-                    sidebarCollapsed={collapsed}
-                    profileUrl={withBase('/profile')}
-                    settingsUrl={withBase('/settings')}
-                    onNotificationRead={markAsRead}
-                    onNotificationReadAll={markAllAsRead}
-                    onSignOut={handleSignOut}
-                    onMenuOpen={() => setMobileOpen(true)}
-                    onSearchOpen={openCommandPalette}
-                />
+                nextUi ? (
+                    <NextTopbar
+                        header={{
+                            breadcrumbs: breadcrumbs ?? pageHeader?.breadcrumbs,
+                            actions: actions ?? pageHeader?.actions,
+                        }}
+                        collapsed={collapsed}
+                        onMenuOpen={() => setMobileOpen(true)}
+                        notifications={notificationItems}
+                        unreadCount={unreadCount}
+                        onNotificationRead={markAsRead}
+                        onNotificationReadAll={markAllAsRead}
+                    />
+                ) : (
+                    <Topbar
+                        apps={appManifests}
+                        appCategories={appCategories}
+                        currentAppId={currentAppId}
+                        appsError={appsError ? 'Nie udało się pobrać listy aplikacji.' : null}
+                        onAppsRetry={refreshApps}
+                        notifications={notificationItems}
+                        notificationsError={
+                            notificationsError ? 'Nie udało się wczytać powiadomień.' : null
+                        }
+                        onNotificationsRetry={() => void refreshNotifications()}
+                        unreadCount={unreadCount}
+                        user={topbarUser}
+                        sidebarCollapsed={collapsed}
+                        profileUrl={withBase('/profile')}
+                        settingsUrl={withBase('/settings')}
+                        onNotificationRead={markAsRead}
+                        onNotificationReadAll={markAllAsRead}
+                        onSignOut={handleSignOut}
+                        onMenuOpen={() => setMobileOpen(true)}
+                        onSearchOpen={openCommandPalette}
+                    />
+                )
             }
         >
             {children}

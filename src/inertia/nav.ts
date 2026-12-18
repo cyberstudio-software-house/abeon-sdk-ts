@@ -1,12 +1,21 @@
 import { getIconByName, type NavGroup, type NavItem } from '@cyberstudio-software-house/ui';
 
-export type AppNavItem = NavItem & { iconName: string; shortcut?: string };
+export type AppNavItem = NavItem & {
+    iconName: string;
+    shortcut?: string;
+    badgeHighlight?: boolean;
+};
 
 export type AppNavGroup = Omit<NavGroup, 'items'> & {
     items: AppNavItem[];
     collapsed?: boolean;
     iconName?: string;
+    color?: string;
 };
+
+export function groupColor(group: { color?: string }, index: number): string {
+    return group.color ?? `hsl(var(--chart-${(index % 5) + 1}))`;
+}
 
 export function isGroupFolded(
     group: { id: string; collapsed?: boolean },
@@ -27,7 +36,14 @@ export function navItem(
     iconName: string,
     shortcut?: string,
 ): AppNavItem {
-    return { id, label, href, iconName, icon: getIconByName(iconName), ...(shortcut ? { shortcut } : {}) };
+    return {
+        id,
+        label,
+        href,
+        iconName,
+        icon: getIconByName(iconName),
+        ...(shortcut ? { shortcut } : {}),
+    };
 }
 
 export function isActiveHref(currentPath: string, href: string): boolean {

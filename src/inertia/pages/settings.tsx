@@ -24,6 +24,7 @@ export function SettingsPage() {
     const sidebarCollapsed = preferences.chrome?.sidebarCollapsed ?? false;
     const theme: ThemePreference = preferences.chrome?.theme ?? 'system';
     const shortcuts = preferences.chrome?.shortcuts !== false;
+    const nextUi = preferences.chrome?.nextUi === true;
 
     const toggleSidebarDefault = (next: boolean) => {
         void update({ chrome: { sidebarCollapsed: next } });
@@ -93,6 +94,20 @@ export function SettingsPage() {
                             value={userAccent}
                             inheritLabel="Jak organizacja"
                             onChange={(accent) => void update({ chrome: { accent } })}
+                        />
+                    </div>
+                    <div className="flex items-center justify-between">
+                        <div>
+                            <p className="font-medium">Nowy wygląd (beta)</p>
+                            <p className="text-body text-muted-foreground">
+                                Nowy układ pulpitu, list i edytora. Możesz wrócić w każdej chwili.
+                            </p>
+                        </div>
+                        <Switch
+                            checked={nextUi}
+                            disabled={saving}
+                            onCheckedChange={(next) => void update({ chrome: { nextUi: next } })}
+                            aria-label="Nowy wygląd (beta)"
                         />
                     </div>
                 </section>

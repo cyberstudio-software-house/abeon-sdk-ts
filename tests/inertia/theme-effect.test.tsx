@@ -50,4 +50,16 @@ describe('ThemeEffect', () => {
             document.documentElement.style.removeProperty('--background');
         }
     });
+
+    it('marks <html> with data-ui="next" while the new look is on and clears it when off', () => {
+        usePreferencesMock.mockReturnValue({
+            preferences: { version: 1, chrome: { nextUi: true } },
+        });
+        const { rerender } = render(<ThemeEffect />);
+        expect(document.documentElement.getAttribute('data-ui')).toBe('next');
+
+        usePreferencesMock.mockReturnValue({ preferences: { version: 1, chrome: {} } });
+        rerender(<ThemeEffect />);
+        expect(document.documentElement.hasAttribute('data-ui')).toBe(false);
+    });
 });
