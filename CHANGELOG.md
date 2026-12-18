@@ -3,6 +3,17 @@
 All notable changes to `@abeon/sdk-ts` are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/); this package is pre-1.0.
 
+## [0.22.0] — 2026-12-18
+
+### Added
+
+- "Nowy wygląd (beta)": preference `chrome.nextUi`, `useNextUi()`, `data-ui="next"` on `<html>`, a switch in the shared Settings page.
+- New shell under the flag: organisation block with tenant switcher, sidebar search opening the palette, nav groups with colour squares and counts (`AppNavGroup.color`, `AppNavItem.badgeHighlight`), user footer menu, top bar with breadcrumbs and page actions (`useChromeHeader`, `Chrome` props `breadcrumbs` / `actions`). `TenantSwitcher` gains `variant="block"` and `subtitle`.
+
+### Changed
+
+- Requires `@cyberstudio-software-house/ui` ^2.3.0.
+
 ## [0.21.0] — 2026-12-17
 
 ### Added
