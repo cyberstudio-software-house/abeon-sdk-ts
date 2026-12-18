@@ -7,7 +7,7 @@ import { useChromeActionsSlot, useChromeTitle } from './chrome-page.js';
 const WIDE = '(min-width: 768px)';
 
 function useWide(): boolean {
-    const [wide, setWide] = useState(() => window.matchMedia?.(WIDE).matches ?? true);
+    const [wide, setWide] = useState(() => window.matchMedia?.(WIDE)?.matches ?? true);
 
     useEffect(() => {
         const query = window.matchMedia?.(WIDE);
