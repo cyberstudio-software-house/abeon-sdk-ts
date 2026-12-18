@@ -7,6 +7,7 @@ import { Chrome, ChromeProvider, useChromeHeader } from '../../src/inertia/chrom
 import { navItem } from '../../src/inertia/nav.js';
 
 let preferences: Record<string, unknown> = { version: 1, chrome: { nextUi: true } };
+const update = vi.fn();
 
 const user = {
     id: '1',
@@ -38,7 +39,7 @@ vi.mock('@abeon/sdk-ts/react', () => ({
         refresh: vi.fn(),
     }),
     useApi: () => ({ post: vi.fn(async () => undefined) }),
-    usePreferences: () => ({ preferences, update: vi.fn(), saving: false }),
+    usePreferences: () => ({ preferences, update, saving: false }),
     useNotifications: () => ({
         notifications: [],
         unreadCount: 0,
@@ -139,7 +140,7 @@ describe('Chrome with the new look', () => {
         );
     });
 
-    it('puts the page breadcrumbs and actions in the top bar instead of search and apps', () => {
+    it('puts the page breadcrumbs, actions, apps and theme in the top bar instead of search', () => {
         renderShell();
         const topbar = within(screen.getByTestId('next-topbar'));
 
@@ -147,10 +148,19 @@ describe('Chrome with the new look', () => {
         expect(topbar.getByText('Strony')).toHaveAttribute('aria-current', 'page');
         expect(topbar.getByRole('button', { name: 'Nowa strona' })).toBeInTheDocument();
         expect(topbar.getByRole('button', { name: /Powiadomienia/ })).toBeInTheDocument();
-        expect(
-            topbar.queryByRole('button', { name: /Przełącz aplikację/ }),
-        ).not.toBeInTheDocument();
+        expect(topbar.getByRole('button', { name: /Przełącz aplikację/ })).toBeInTheDocument();
+        expect(topbar.getByRole('button', { name: /Motyw:/ })).toBeInTheDocument();
         expect(topbar.queryByText(/Szukaj/)).not.toBeInTheDocument();
+    });
+
+    it('picks the theme from the user menu', async () => {
+        update.mockClear();
+        renderShell();
+
+        await userEvent.click(within(desktopSidebar()).getByTestId('sidebar-user'));
+        await userEvent.click(await screen.findByRole('menuitemradio', { name: /Ciemny/ }));
+
+        expect(update).toHaveBeenCalledWith({ chrome: { theme: 'dark' } });
     });
 
     it('takes breadcrumbs passed to Chrome directly', () => {

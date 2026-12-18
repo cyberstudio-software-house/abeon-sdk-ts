@@ -14,9 +14,10 @@ export const THEME_LABELS = ORDER.map((theme) => [theme, LABEL[theme]] as const)
 
 interface ThemeToggleProps {
     compact?: boolean;
+    onSidebar?: boolean;
 }
 
-export function ThemeToggle({ compact = false }: ThemeToggleProps) {
+export function ThemeToggle({ compact = false, onSidebar = true }: ThemeToggleProps) {
     const { preferences, update, saving } = usePreferences();
     const current: ThemePreference = preferences.chrome?.theme ?? 'system';
     const next = ORDER[(ORDER.indexOf(current) + 1) % ORDER.length] as ThemePreference;
@@ -34,7 +35,11 @@ export function ThemeToggle({ compact = false }: ThemeToggleProps) {
                 onClick={onClick}
                 aria-label={label}
                 title={label}
-                className="focus-visible:ring-sidebar-ring focus-visible:ring-offset-sidebar"
+                className={
+                    onSidebar
+                        ? 'focus-visible:ring-sidebar-ring focus-visible:ring-offset-sidebar'
+                        : undefined
+                }
             >
                 <Icon className="h-4 w-4" aria-hidden />
             </Button>

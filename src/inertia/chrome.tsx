@@ -345,6 +345,11 @@ export function Chrome({ children, breadcrumbs, actions }: ChromeProps) {
                         unreadCount={unreadCount}
                         onNotificationRead={markAsRead}
                         onNotificationReadAll={markAllAsRead}
+                        apps={appManifests}
+                        appCategories={appCategories}
+                        currentAppId={currentAppId}
+                        appsError={appsError ? 'Nie udało się pobrać listy aplikacji.' : null}
+                        onAppsRetry={refreshApps}
                     />
                 ) : (
                     <Topbar

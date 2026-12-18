@@ -1,6 +1,7 @@
 import { Fragment, type ReactNode } from 'react';
 import { LogOut, Menu, Search, Settings, User as UserIcon } from 'lucide-react';
 import {
+    AppSwitcher,
     Avatar,
     AvatarFallback,
     Breadcrumb,
@@ -13,13 +14,19 @@ import {
     DropdownMenuContent,
     DropdownMenuItem,
     DropdownMenuLabel,
+    DropdownMenuRadioGroup,
+    DropdownMenuRadioItem,
     DropdownMenuSeparator,
     DropdownMenuTrigger,
     NotificationCenter,
     cn,
+    type AppCategory,
+    type AppManifest,
     type NotificationItem,
 } from '@cyberstudio-software-house/ui';
-import type { User } from '@abeon/sdk-ts';
+import type { ThemePreference, User } from '@abeon/sdk-ts';
+import { usePreferences } from '@abeon/sdk-ts/react';
+import { THEME_LABELS, ThemeToggle } from './theme-toggle.js';
 import { Link } from './link.js';
 import { withBase } from './base-path.js';
 
@@ -89,6 +96,8 @@ export function SidebarUser({
     onSignOut: () => void;
 }) {
     const name = user.name ?? user.email;
+    const { preferences, update } = usePreferences();
+    const theme: ThemePreference = preferences.chrome?.theme ?? 'system';
 
     return (
         <DropdownMenu>
@@ -141,6 +150,23 @@ export function SidebarUser({
                     </a>
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
+                <DropdownMenuLabel className="text-caption font-medium text-muted-foreground">
+                    Motyw
+                </DropdownMenuLabel>
+                <DropdownMenuRadioGroup
+                    value={theme}
+                    onValueChange={(value) =>
+                        void update({ chrome: { theme: value as ThemePreference } })
+                    }
+                >
+                    {THEME_LABELS.map(([value, { icon: Icon, text }]) => (
+                        <DropdownMenuRadioItem key={value} value={value} className="cursor-pointer">
+                            <Icon className="mr-2 h-4 w-4" aria-hidden />
+                            {text}
+                        </DropdownMenuRadioItem>
+                    ))}
+                </DropdownMenuRadioGroup>
+                <DropdownMenuSeparator />
                 <DropdownMenuItem
                     onClick={onSignOut}
                     className="flex items-center cursor-pointer text-danger focus:text-danger"
@@ -161,6 +187,11 @@ export function NextTopbar({
     unreadCount,
     onNotificationRead,
     onNotificationReadAll,
+    apps,
+    appCategories,
+    currentAppId,
+    appsError,
+    onAppsRetry,
 }: {
     header: ChromeHeader;
     collapsed: boolean;
@@ -169,6 +200,11 @@ export function NextTopbar({
     unreadCount: number;
     onNotificationRead: (id: string) => void;
     onNotificationReadAll: () => void;
+    apps: AppManifest[];
+    appCategories?: AppCategory[];
+    currentAppId: string;
+    appsError?: string | null;
+    onAppsRetry?: () => void;
 }) {
     const crumbs = header.breadcrumbs ?? [];
 
@@ -220,6 +256,15 @@ export function NextTopbar({
             )}
             <div className="flex-1" />
             {header.actions && <div className="flex items-center gap-2">{header.actions}</div>}
+            <AppSwitcher
+                apps={apps}
+                categories={appCategories}
+                currentAppId={currentAppId}
+                error={appsError}
+                onRetry={onAppsRetry}
+                triggerClassName="hidden md:inline-flex"
+            />
+            <ThemeToggle compact onSidebar={false} />
             <NotificationCenter
                 notifications={notifications}
                 unreadCount={unreadCount}
