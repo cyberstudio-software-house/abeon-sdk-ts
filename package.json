@@ -1,6 +1,6 @@
 {
   "name": "@abeon/sdk-ts",
-  "version": "0.25.1",
+  "version": "0.25.2",
   "description": "Shared TypeScript types, helpers, and React hooks for Abeon Unified frontends (Next.js, Laravel + Inertia).",
   "license": "UNLICENSED",
   "private": true,
