@@ -12,8 +12,10 @@ import {
     toastError,
 } from '@cyberstudio-software-house/ui';
 import { ChevronsUpDown } from 'lucide-react';
-import { useTenant } from '@abeon/sdk-ts/react';
-import { basePath } from './base-path.js';
+import { usePage } from '@inertiajs/react';
+import { useApi, useCurrentApp, useTenant } from '@abeon/sdk-ts/react';
+import type { AppDescriptor } from '@abeon/sdk-ts';
+import { basePath, withBase } from './base-path.js';
 
 interface TenantSwitcherProps {
     compact?: boolean;
@@ -32,6 +34,21 @@ function initials(name: string): string {
 
 export function useOrganisationSwitch(): (orgId: number, name: string) => Promise<void> {
     const { tenants, currentTenant, switchTenant } = useTenant();
+    const api = useApi();
+    const currentAppId = useCurrentApp();
+    const platformUrl = usePage<{ abeon?: { platformUrl?: string | null } }>().props.abeon
+        ?.platformUrl;
+
+    const hasCurrentApp = async (): Promise<boolean> => {
+        try {
+            const response = await api.get<{ data: AppDescriptor[] }>('/api/v1/auth/apps');
+            return (response?.data ?? []).some(
+                (app) => app.name === currentAppId && (app.status ?? 'ready') === 'ready',
+            );
+        } catch {
+            return false;
+        }
+    };
 
     return async (orgId: number, name: string) => {
         if (!currentTenant || orgId === currentTenant.id) {
@@ -49,10 +66,18 @@ export function useOrganisationSwitch(): (orgId: number, name: string) => Promis
         }
         try {
             await switchTenant(orgId);
-            toast({ title: 'Zmieniono organizację', description: name });
         } catch {
             toastError('Nie zmieniono organizacji', `Nie masz już dostępu do: ${name}.`);
+            return;
         }
+        toast({ title: 'Zmieniono organizację', description: name });
+        window.location.assign(
+            (await hasCurrentApp())
+                ? withBase('/')
+                : platformUrl
+                  ? new URL(platformUrl).origin + '/'
+                  : '/',
+        );
     };
 }
 
